@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>シン・北海道 2027｜参加予約フォーム</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --accent: #e11d48;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px 14px 60px;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0369a1 100%);
+      color: #fff;
+      padding: 22px 18px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.03em;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+    .closed-banner {
+      display: none;
+      background: #fef2f2;
+      border: 2px solid #dc2626;
+      color: #991b1b;
+      padding: 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      border-left: 5px solid var(--primary);
+      padding-left: 10px;
+    }
+    .card.pm h2 { border-left-color: var(--accent); }
+    .sub-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin: -4px 0 14px;
+    }
+    .session-list {
+      display: grid;
+      gap: 10px;
+    }
+    .session-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: #fff;
+    }
+    .session-item:hover { border-color: var(--primary); background: #f8fafc; }
+    .session-item.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .card.pm .session-item.selected {
+      border-color: var(--accent);
+      background: #fff1f2;
+    }
+    .session-item.full {
+      opacity: 0.55;
+      background: #f1f5f9;
+      cursor: not-allowed;
+    }
+    .session-item input[type="radio"] {
+      margin-top: 4px;
+      transform: scale(1.2);
+    }
+    .session-body { flex: 1; }
+    .session-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .session-code {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #1e293b;
+      margin-right: 6px;
+    }
+    .session-title { font-weight: 700; font-size: 14px; }
+    .session-place { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .seat-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      white-space: nowrap;
+    }
+    .seat-badge.few { background: #fef3c7; color: #92400e; }
+    .seat-badge.full { background: #fee2e2; color: #991b1b; }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .req { color: #dc2626; margin-left: 4px; }
+    input[type="text"], input[type="email"], select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      background: #fff;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+    .radio-group {
+      display: grid;
+      gap: 8px;
+    }
+    .radio-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .radio-box input { margin-top: 3px; transform: scale(1.2); }
+    .consent-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .consent-box input { margin-top: 3px; transform: scale(1.2); }
+    .error-msg {
+      display: none;
+      background: #fef2f2;
+      border: 1.5px solid #dc2626;
+      color: #991b1b;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+    }
+    .submit-btn:disabled {
+      background: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* 完了画面 */
+    #completeScreen { display: none; }
+    .ticket-card {
+      background: linear-gradient(135deg, #1d4ed8 0%, #be123c 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px 18px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .ticket-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .ticket-no {
+      font-size: 46px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin: 6px 0;
+    }
+    .sched-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .sched-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+    .sched-time { width: 105px; font-weight: 700; white-space: nowrap; }
+    .row-am { background: #eff6ff; color: #1d4ed8; font-weight: 700; }
+    .row-pm { background: #fff1f2; color: #be123c; font-weight: 700; }
+    .print-btn {
+      width: 100%;
+      padding: 13px;
+      border: 2px solid var(--primary);
+      background: #fff;
+      color: var(--primary);
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    @media print {
+      body { background: #fff; }
+      header, #formScreen, .no-print { display: none !important; }
+      #completeScreen { display: block !important; }
+      .ticket-card {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <svg width="46" height="46" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+          <polygon points="82,4 32,42 74,104 96,46" fill="#5BB666"/>
+          <polygon points="32,42 2,74 44,128 74,104" fill="#82C98A"/>
+          <polygon points="2,74 4,174 52,174 44,128" fill="#B5DFBC"/>
+          <polygon points="82,4 96,46 112,52" fill="#1C7C38"/>
+          <polygon points="82,4 118,4 108,24" fill="#8CD2DF"/>
+          <polygon points="118,4 196,64 166,118 108,24" fill="#3AB3C5"/>
+          <polygon points="108,24 166,118 134,118 112,52" fill="#1596BC"/>
+          <polygon points="134,118 166,118 130,104" fill="#1860B0"/>
+          <polygon points="56,144 74,104 70,122" fill="#D91B6A"/>
+          <polygon points="74,104 134,118 104,178 56,144" fill="#E87158"/>
+          <polygon points="134,118 196,118 162,150 104,178" fill="#F5D55C"/>
+          <polygon points="104,178 162,150 134,118" fill="#F0B144"/>
+          <path d="M97,52 L130,111 Q134,118 126,118 L74,118 Q66,118 70,111 L97,52 Z" fill="#FFFFFF"/>
+        </svg>
+        <div>
+          <h1>シン・北海道 2027 参加予約</h1>
+          <p>2027年3月21日(日) 9:00〜16:00｜高校生の未来発見イベント</p>
+        </div>
+      </div>
+    </header>
+
+    <div id="closedBanner" class="closed-banner"></div>
+
+    <!-- 申込フォーム画面 -->
+    <div id="formScreen">
+      <div class="card">
+        <h2>1. 午前の部（10:00〜12:00）を選択</h2>
+        <p class="sub-note">参加したいセッションを1つ選んでください（残席はリアルタイム更新されます）。</p>
+        <div id="amList" class="session-list"></div>
+      </div>
+
+      <div class="card pm">
+        <h2>2. 午後の部（13:00〜15:00）を選択</h2>
+        <p class="sub-note">参加したいセッションを1つ選んでください。</p>
+        <div id="pmList" class="session-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>3. 参加者情報の入力</h2>
+        <form id="bookingForm" class="form-grid" novalidate>
+          <div>
+            <label class="field-label" for="school">学校名<span class="req">*</span></label>
+            <input type="text" id="school" placeholder="例：北海道札幌月寒高等学校" required>
+          </div>
+          <div>
+            <label class="field-label" for="grade">学年<span class="req">*</span></label>
+            <select id="grade" required>
+              <option value="">選択してください</option>
+              <option value="高校1年">高校1年</option>
+              <option value="高校2年">高校2年</option>
+              <option value="高校3年">高校3年</option>
+              <option value="中学生">中学生</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="name">氏名<span class="req">*</span></label>
+            <input type="text" id="name" placeholder="例：北海 太郎" required>
+          </div>
+          <div>
+            <label class="field-label" for="kana">ふりがな<span class="req">*</span></label>
+            <input type="text" id="kana" placeholder="例：ほっかい たろう" required>
+          </div>
+          <div>
+            <label class="field-label" for="email">メールアドレス<span class="req">*</span></label>
+            <input type="email" id="email" placeholder="予約確認メールが届くアドレス" required>
+          </div>
+          <div>
+            <label class="field-label" for="emailConfirm">メールアドレス（確認用）<span class="req">*</span></label>
+            <input type="email" id="emailConfirm" placeholder="もう一度入力してください" required>
+          </div>
+
+          <div>
+            <label class="field-label">当日の写真撮影・広報利用について<span class="req">*</span></label>
+            <p class="sub-note" style="margin-top:0;">イベントの様子や集合写真を記録・広報（HP・SNS・報告書等）に使用する場合があります。撮影への配慮をご希望の方には、当日受付にて目印となる色違いのストラップをお渡しします。</p>
+            <div class="radio-group">
+              <label class="radio-box">
+                <input type="radio" name="photoConsent" value="ok" checked>
+                <div><strong>承諾する</strong><div style="font-size:12px;color:#475569;">写真撮影・広報利用OK</div></div>
+              </label>
+              <label class="radio-box">
+                <input type="radio" name="photoConsent" value="ng">
+                <div><strong>撮影NG（配慮を希望する）</strong><div style="font-size:12px;color:#475569;">当日受付で色違いストラップをお渡しします</div></div>
+              </label>
+            </div>
+          </div>
+
+          <label class="consent-box">
+            <input type="checkbox" id="privacyAgree" required>
+            <span>入力した個人情報が「シン・北海道 2027」の運営・受付・連絡のみに使用されることに同意します。<span class="req">*</span></span>
+          </label>
+
+          <div id="formError" class="error-msg"></div>
+
+          <button type="submit" id="submitBtn" class="submit-btn">この内容で申し込む</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 予約完了画面 -->
+    <div id="completeScreen">
+      <div class="ticket-card">
+        <div class="ticket-badge">この画面を受付に見せてください</div>
+        <div style="font-size:13px;opacity:0.95;">予約確認カード引換番号</div>
+        <div id="resTicketNo" class="ticket-no">No. -</div>
+        <div id="resUserInfo" style="font-size:14px;font-weight:700;margin-top:6px;"></div>
+        <div id="resMailNote" style="font-size:12px;opacity:0.9;margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>当日のマイスケジュール（2027年3月21日）</h2>
+        <table class="sched-table">
+          <tr><td class="sched-time">09:00〜</td><td>開会宣言（URBANNET 1F アトリウム）</td></tr>
+          <tr><td class="sched-time">09:10〜</td><td>オープニング 自分の可能性や世界の見方を変える（URBANNET 1F）</td></tr>
+          <tr class="row-am"><td class="sched-time">10:00〜12:00</td><td id="resAmTitle"></td></tr>
+          <tr><td class="sched-time">11:00〜14:00</td><td>HOKKAIDO FOOD PARK / TEEN'S MARKET / OPEN TALK LOUNGE（自由参加）</td></tr>
+          <tr><td class="sched-time">12:15〜12:45</td><td>SIT Band パフォーマンス・集合写真撮影（GARDEN会場）</td></tr>
+          <tr class="row-pm"><td class="sched-time">13:00〜15:00</td><td id="resPmTitle"></td></tr>
+          <tr><td class="sched-time">15:15〜</td><td>クロージング 自分の未来と次の一歩を描き直す（URBANNET 1F）</td></tr>
+          <tr><td class="sched-time">15:45〜</td><td>閉会宣言・集合写真撮影</td></tr>
+        </table>
+        <p style="font-size:12px;color:#64748b;margin-top:12px;">※スクリーンショット保存、または届いた自動返信メールをご提示ください。</p>
+        <button class="print-btn no-print" onclick="window.print()">このマイスケジュールを印刷 / PDF保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwnimAS6GSd7pk4Ebn_u1QiGIx9Yv22e2dIDrMcweL2AYrvud2ilV8Sjb_qz6HF0G03/exec';
+
+    const AM_SESSIONS = [
+      { id: 'U6_AM',   code: 'U6',   title: '「なんとなく不安」から始める哲学対話', place: 'URBANNET 1F', capacity: 20 },
+      { id: 'U7_1_AM', code: 'U7①', title: '北大生との対話', place: 'URBANNET 2F', capacity: 20 },
+      { id: 'U7_2_AM', code: 'U7②', title: 'お金を学ぶ', place: 'URBANNET 2F', capacity: 20 },
+      { id: 'U8_2_AM', code: 'U8②', title: 'テオ・ヤンセン', place: 'URBANNET 2F', capacity: 20 },
+      { id: 'U8_3_AM', code: 'U8③', title: '木琴づくり', place: 'URBANNET 2F', capacity: 20 },
+      { id: 'A1',      code: 'A1',   title: 'シン・高校生セッション「伝える、その先へ。」', place: '赤れんがホールA', capacity: 80 },
+      { id: 'A2',      code: 'A2',   title: 'シン・高校生セッション「人と自然の、その先へ。」', place: '赤れんがホールB', capacity: 80 },
+      { id: 'A3_1',    code: 'A3①', title: 'INQUIRY EXCHANGE 高校生の探究をつなぐ（10:00〜11:00）', place: '道民ベースA', capacity: 15 },
+      { id: 'A4',      code: 'A4',   title: 'スタンフォード大学「ハートフルネス」', place: '道民ベースB', capacity: 40 }
+    ];
+
+    const PM_SESSIONS = [
+      { id: 'U6_PM',   code: 'U6',   title: '「なんとなく不安」から始める哲学対話', place: 'URBANNET 1F', capacity: 20 },
+      { id: 'U7_1_PM', code: 'U7①', title: '北大生との対話', place: 'URBANNET 2F', capacity: 20 },
+      { id: 'U7_2_PM', code: 'U7②', title: 'お金を学ぶ', place: 'URBANNET 2F', capacity: 20 },
+      { id: 'U8_2_PM', code: 'U8②', title: 'テオ・ヤンセン', place: 'URBANNET 2F', capacity: 20 },
+      { id: 'U8_3_PM', code: 'U8③', title: '木琴づくり', place: 'URBANNET 2F', capacity: 20 },
+      { id: 'A5',      code: 'A5',   title: 'シン・高校生セッション「科学でひらく、その先へ。」', place: '赤れんがホールA', capacity: 80 },
+      { id: 'A6',      code: 'A6',   title: 'シン・高校生セッション「まちをつくる、その先へ。」', place: '赤れんがホールB', capacity: 80 },
+      { id: 'A3_2',    code: 'A3②', title: 'INQUIRY EXCHANGE 高校生の探究をつなぐ（14:00〜15:00）', place: '道民ベースA', capacity: 15 },
+      { id: 'A7',      code: 'A7',   title: '世界の若者が一緒に未来を考える', place: '道民ベースB', capacity: 30 }
+    ];
+
+    let seatsMap = {};
+    let selectedAmId = '';
+    let selectedPmId = '';
+
+    function getRemaining(session) {
+      if (seatsMap[session.id] && typeof seatsMap[session.id].remaining === 'number') {
+        return seatsMap[session.id].remaining;
+      }
+      return session.capacity;
+    }
+
+    function renderSessionGroup(containerId, list, groupName, currentId, onSelect) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      list.forEach(s => {
+        const rem = getRemaining(s);
+        const isFull = rem <= 0;
+        const isSel = currentId === s.id && !isFull;
+
+        const label = document.createElement('label');
+        label.className = 'session-item' + (isSel ? ' selected' : '') + (isFull ? ' full' : '');
+
+        const badgeClass = isFull ? 'full' : (rem <= 5 ? 'few' : '');
+        const badgeText = isFull ? '満席' : `残席 ${rem}`;
+
+        label.innerHTML = `
+          <input type="radio" name="${groupName}" value="${s.id}" ${isSel ? 'checked' : ''} ${isFull ? 'disabled' : ''}>
+          <div class="session-body">
+            <div class="session-top">
+              <div><span class="session-code">${s.code}</span><span class="session-title">${s.title}</span></div>
+              <span class="seat-badge ${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="session-place">会場：${s.place}</div>
+          </div>
+        `;
+        if (!isFull) {
+          label.querySelector('input').addEventListener('change', () => onSelect(s.id));
+        }
+        container.appendChild(label);
+      });
+    }
+
+    function renderAllSessions() {
+      renderSessionGroup('amList', AM_SESSIONS, 'amSession', selectedAmId, id => {
+        selectedAmId = id;
+        renderAllSessions();
+      });
+      renderSessionGroup('pmList', PM_SESSIONS, 'pmSession', selectedPmId, id => {
+        selectedPmId = id;
+        renderAllSessions();
+      });
+    }
+
+    function applySettings(settings) {
+      if (!settings) return;
+      const banner = document.getElementById('closedBanner');
+      const submitBtn = document.getElementById('submitBtn');
+      if (settings.isOpen === false) {
+        banner.textContent = settings.closedMessage || '現在、事前予約の受付を終了しています。';
+        banner.style.display = 'block';
+        submitBtn.disabled = true;
+      } else {
+        banner.style.display = 'none';
+        submitBtn.disabled = false;
+      }
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('formError');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    function clearError() {
+      const el = document.getElementById('formError');
+      el.textContent = '';
+      el.style.display = 'none';
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      clearError();
+
+      const amObj = AM_SESSIONS.find(s => s.id === selectedAmId);
+      const pmObj = PM_SESSIONS.find(s => s.id === selectedPmId);
+      if (!amObj) return showError('午前の部のセッションを1つ選択してください。');
+      if (!pmObj) return showError('午後の部のセッションを1つ選択してください。');
+
+      const school = document.getElementById('school').value.trim();
+      const grade = document.getElementById('grade').value;
+      const name = document.getElementById('name').value.trim();
+      const kana = document.getElementById('kana').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const emailConfirm = document.getElementById('emailConfirm').value.trim();
+      const photoConsent = document.querySelector('input[name="photoConsent"]:checked').value;
+      const agree = document.getElementById('privacyAgree').checked;
+
+      if (!school || !grade || !name || !kana || !email) {
+        return showError('必須項目をすべて入力してください。');
+      }
+      if (email !== emailConfirm) {
+        return showError('確認用メールアドレスが一致しません。');
+      }
+      if (!agree) {
+        return showError('個人情報の取り扱いに同意してください。');
+      }
+
+      const payload = {
+        school, grade, name, kana, email, photoConsent,
+        amSession: { id: amObj.id, code: amObj.code, title: amObj.title },
+        pmSession: { id: pmObj.id, code: pmObj.code, title: pmObj.title }
+      };
+
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = '送信・メール配信中...';
+
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+        .then(r => r.json())
+        .then(res => {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'この内容で申し込む';
+
+          if (!res || !res.ok) {
+            showError((res && res.error) ? res.error : '申込処理に失敗しました。再度お試しください。');
+            if (res && res.seatsMap) { seatsMap = res.seatsMap; renderAllSessions(); }
+            if (res && res.settings) applySettings(res.settings);
+            return;
+          }
+
+          document.getElementById('resTicketNo').textContent = `No. ${res.ticketNumber}`;
+          document.getElementById('resUserInfo').textContent = `${school} ${grade} / ${name} 様`;
+          document.getElementById('resMailNote').textContent = res.mailSent !== false
+            ? `${email} 宛に予約確認メールを送信しました。`
+            : '予約は完了しましたが、確認メールの送信に失敗しました。この画面をスクリーンショット保存してください。';
+          document.getElementById('resAmTitle').textContent = `【午前】${amObj.code} ${amObj.title}（${amObj.place}）`;
+          document.getElementById('resPmTitle').textContent = `【午後】${pmObj.code} ${pmObj.title}（${pmObj.place}）`;
+
+          document.getElementById('formScreen').style.display = 'none';
+          document.getElementById('completeScreen').style.display = 'block';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        })
+        .catch(err => {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'この内容で申し込む';
+          showError('通信エラーが発生しました：' + (err.message || err));
+        });
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAllSessions();
+      fetch(GAS_API_URL)
+        .then(r => r.json())
+        .then(res => {
+          if (res && res.seatsMap) { seatsMap = res.seatsMap; renderAllSessions(); }
+          if (res && res.settings) applySettings(res.settings);
+        })
+        .catch(err => console.error('初期データ取得エラー:', err));
+    });
+  </script>
+</body>
+</html>
