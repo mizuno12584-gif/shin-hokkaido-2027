@@ -1,614 +1,1933 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>シン・北海道 2027｜参加予約フォーム</title>
-  <style>
-    :root {
-      --primary: #1d4ed8;
-      --primary-dark: #1e3a8a;
-      --accent: #e11d48;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-    .container {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 16px 14px 60px;
-    }
-    header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0369a1 100%);
-      color: #fff;
-      padding: 22px 18px;
-      border-radius: 16px;
-      margin-bottom: 18px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .brand h1 {
-      margin: 0;
-      font-size: 22px;
-      letter-spacing: 0.03em;
-    }
-    .brand p {
-      margin: 4px 0 0;
-      font-size: 13px;
-      opacity: 0.9;
-    }
-    .closed-banner {
-      display: none;
-      background: #fef2f2;
-      border: 2px solid #dc2626;
-      color: #991b1b;
-      padding: 16px;
-      border-radius: 12px;
-      font-weight: 700;
-      margin-bottom: 18px;
-      text-align: center;
-    }
-    .card {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 18px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
-      border: 1px solid #e2e8f0;
-    }
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 17px;
-      border-left: 5px solid var(--primary);
-      padding-left: 10px;
-    }
-    .card.pm h2 { border-left-color: var(--accent); }
-    .sub-note {
-      font-size: 13px;
-      color: var(--muted);
-      margin: -4px 0 14px;
-    }
-    .session-list {
-      display: grid;
-      gap: 10px;
-    }
-    .session-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.15s;
-      background: #fff;
-    }
-    .session-item:hover { border-color: var(--primary); background: #f8fafc; }
-    .session-item.selected {
-      border-color: var(--primary);
-      background: #eff6ff;
-    }
-    .card.pm .session-item.selected {
-      border-color: var(--accent);
-      background: #fff1f2;
-    }
-    .session-item.full {
-      opacity: 0.55;
-      background: #f1f5f9;
-      cursor: not-allowed;
-    }
-    .session-item input[type="radio"] {
-      margin-top: 4px;
-      transform: scale(1.2);
-    }
-    .session-body { flex: 1; }
-    .session-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-    .session-code {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: #e2e8f0;
-      color: #1e293b;
-      margin-right: 6px;
-    }
-    .session-title { font-weight: 700; font-size: 14px; }
-    .session-place { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .seat-badge {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: #dcfce7;
-      color: #166534;
-      white-space: nowrap;
-    }
-    .seat-badge.few { background: #fef3c7; color: #92400e; }
-    .seat-badge.full { background: #fee2e2; color: #991b1b; }
-
-    .form-grid {
-      display: grid;
-      gap: 14px;
-    }
-    label.field-label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 5px;
-    }
-    .req { color: #dc2626; margin-left: 4px; }
-    input[type="text"], input[type="email"], select {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      font-size: 15px;
-      background: #fff;
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
-    }
-    .radio-group {
-      display: grid;
-      gap: 8px;
-    }
-    .radio-box {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      cursor: pointer;
-    }
-    .radio-box input { margin-top: 3px; transform: scale(1.2); }
-    .consent-box {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 12px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .consent-box input { margin-top: 3px; transform: scale(1.2); }
-    .error-msg {
-      display: none;
-      background: #fef2f2;
-      border: 1.5px solid #dc2626;
-      color: #991b1b;
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-    .submit-btn {
-      width: 100%;
-      padding: 15px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #fff;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
-    }
-    .submit-btn:disabled {
-      background: #94a3b8;
-      box-shadow: none;
-      cursor: not-allowed;
-    }
-
-    /* 完了画面 */
-    #completeScreen { display: none; }
-    .ticket-card {
-      background: linear-gradient(135deg, #1d4ed8 0%, #be123c 100%);
-      color: #fff;
-      border-radius: 16px;
-      padding: 24px 18px;
-      text-align: center;
-      margin-bottom: 18px;
-    }
-    .ticket-badge {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.2);
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-    .ticket-no {
-      font-size: 46px;
-      font-weight: 900;
-      line-height: 1.1;
-      margin: 6px 0;
-    }
-    .sched-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    .sched-table td {
-      padding: 9px 8px;
-      border-bottom: 1px solid #e2e8f0;
-      vertical-align: top;
-    }
-    .sched-time { width: 105px; font-weight: 700; white-space: nowrap; }
-    .row-am { background: #eff6ff; color: #1d4ed8; font-weight: 700; }
-    .row-pm { background: #fff1f2; color: #be123c; font-weight: 700; }
-    .print-btn {
-      width: 100%;
-      padding: 13px;
-      border: 2px solid var(--primary);
-      background: #fff;
-      color: var(--primary);
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 12px;
-    }
-    @media print {
-      body { background: #fff; }
-      header, #formScreen, .no-print { display: none !important; }
-      #completeScreen { display: block !important; }
-      .ticket-card {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <svg width="46" height="46" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
-          <polygon points="82,4 32,42 74,104 96,46" fill="#5BB666"/>
-          <polygon points="32,42 2,74 44,128 74,104" fill="#82C98A"/>
-          <polygon points="2,74 4,174 52,174 44,128" fill="#B5DFBC"/>
-          <polygon points="82,4 96,46 112,52" fill="#1C7C38"/>
-          <polygon points="82,4 118,4 108,24" fill="#8CD2DF"/>
-          <polygon points="118,4 196,64 166,118 108,24" fill="#3AB3C5"/>
-          <polygon points="108,24 166,118 134,118 112,52" fill="#1596BC"/>
-          <polygon points="134,118 166,118 130,104" fill="#1860B0"/>
-          <polygon points="56,144 74,104 70,122" fill="#D91B6A"/>
-          <polygon points="74,104 134,118 104,178 56,144" fill="#E87158"/>
-          <polygon points="134,118 196,118 162,150 104,178" fill="#F5D55C"/>
-          <polygon points="104,178 162,150 134,118" fill="#F0B144"/>
-          <path d="M97,52 L130,111 Q134,118 126,118 L74,118 Q66,118 70,111 L97,52 Z" fill="#FFFFFF"/>
-        </svg>
-        <div>
-          <h1>シン・北海道 2027 参加予約</h1>
-          <p>2027年3月21日(日) 9:00〜16:00｜高校生の未来発見イベント</p>
-        </div>
-      </div>
-    </header>
-
-    <div id="closedBanner" class="closed-banner"></div>
-
-    <!-- 申込フォーム画面 -->
-    <div id="formScreen">
-      <div class="card">
-        <h2>1. 午前の部（10:00〜12:00）を選択</h2>
-        <p class="sub-note">参加したいセッションを1つ選んでください（残席はリアルタイム更新されます）。</p>
-        <div id="amList" class="session-list"></div>
-      </div>
-
-      <div class="card pm">
-        <h2>2. 午後の部（13:00〜15:00）を選択</h2>
-        <p class="sub-note">参加したいセッションを1つ選んでください。</p>
-        <div id="pmList" class="session-list"></div>
-      </div>
-
-      <div class="card">
-        <h2>3. 参加者情報の入力</h2>
-        <form id="bookingForm" class="form-grid" novalidate>
-          <div>
-            <label class="field-label" for="school">学校名<span class="req">*</span></label>
-            <input type="text" id="school" placeholder="例：北海道札幌月寒高等学校" required>
-          </div>
-          <div>
-            <label class="field-label" for="grade">学年<span class="req">*</span></label>
-            <select id="grade" required>
-              <option value="">選択してください</option>
-              <option value="高校1年">高校1年</option>
-              <option value="高校2年">高校2年</option>
-              <option value="高校3年">高校3年</option>
-              <option value="中学生">中学生</option>
-              <option value="その他">その他</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label" for="name">氏名<span class="req">*</span></label>
-            <input type="text" id="name" placeholder="例：北海 太郎" required>
-          </div>
-          <div>
-            <label class="field-label" for="kana">ふりがな<span class="req">*</span></label>
-            <input type="text" id="kana" placeholder="例：ほっかい たろう" required>
-          </div>
-          <div>
-            <label class="field-label" for="email">メールアドレス<span class="req">*</span></label>
-            <input type="email" id="email" placeholder="予約確認メールが届くアドレス" required>
-          </div>
-          <div>
-            <label class="field-label" for="emailConfirm">メールアドレス（確認用）<span class="req">*</span></label>
-            <input type="email" id="emailConfirm" placeholder="もう一度入力してください" required>
-          </div>
-
-          <div>
-            <label class="field-label">当日の写真撮影・広報利用について<span class="req">*</span></label>
-            <p class="sub-note" style="margin-top:0;">イベントの様子や集合写真を記録・広報（HP・SNS・報告書等）に使用する場合があります。撮影への配慮をご希望の方には、当日受付にて目印となる色違いのストラップをお渡しします。</p>
-            <div class="radio-group">
-              <label class="radio-box">
-                <input type="radio" name="photoConsent" value="ok" checked>
-                <div><strong>承諾する</strong><div style="font-size:12px;color:#475569;">写真撮影・広報利用OK</div></div>
-              </label>
-              <label class="radio-box">
-                <input type="radio" name="photoConsent" value="ng">
-                <div><strong>撮影NG（配慮を希望する）</strong><div style="font-size:12px;color:#475569;">当日受付で色違いストラップをお渡しします</div></div>
-              </label>
-            </div>
-          </div>
-
-          <label class="consent-box">
-            <input type="checkbox" id="privacyAgree" required>
-            <span>入力した個人情報が「シン・北海道 2027」の運営・受付・連絡のみに使用されることに同意します。<span class="req">*</span></span>
-          </label>
-
-          <div id="formError" class="error-msg"></div>
-
-          <button type="submit" id="submitBtn" class="submit-btn">この内容で申し込む</button>
-        </form>
-      </div>
-    </div>
-
-    <!-- 予約完了画面 -->
-    <div id="completeScreen">
-      <div class="ticket-card">
-        <div class="ticket-badge">この画面を受付に見せてください</div>
-        <div style="font-size:13px;opacity:0.95;">予約確認カード引換番号</div>
-        <div id="resTicketNo" class="ticket-no">No. -</div>
-        <div id="resUserInfo" style="font-size:14px;font-weight:700;margin-top:6px;"></div>
-        <div id="resMailNote" style="font-size:12px;opacity:0.9;margin-top:8px;"></div>
-      </div>
-
-      <div class="card">
-        <h2>当日のマイスケジュール（2027年3月21日）</h2>
-        <table class="sched-table">
-          <tr><td class="sched-time">09:00〜</td><td>開会宣言（URBANNET 1F アトリウム）</td></tr>
-          <tr><td class="sched-time">09:10〜</td><td>オープニング 自分の可能性や世界の見方を変える（URBANNET 1F）</td></tr>
-          <tr class="row-am"><td class="sched-time">10:00〜12:00</td><td id="resAmTitle"></td></tr>
-          <tr><td class="sched-time">11:00〜14:00</td><td>HOKKAIDO FOOD PARK / TEEN'S MARKET / OPEN TALK LOUNGE（自由参加）</td></tr>
-          <tr><td class="sched-time">12:15〜12:45</td><td>SIT Band パフォーマンス・集合写真撮影（GARDEN会場）</td></tr>
-          <tr class="row-pm"><td class="sched-time">13:00〜15:00</td><td id="resPmTitle"></td></tr>
-          <tr><td class="sched-time">15:15〜</td><td>クロージング 自分の未来と次の一歩を描き直す（URBANNET 1F）</td></tr>
-          <tr><td class="sched-time">15:45〜</td><td>閉会宣言・集合写真撮影</td></tr>
-        </table>
-        <p style="font-size:12px;color:#64748b;margin-top:12px;">※スクリーンショット保存、または届いた自動返信メールをご提示ください。</p>
-        <button class="print-btn no-print" onclick="window.print()">このマイスケジュールを印刷 / PDF保存</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwnimAS6GSd7pk4Ebn_u1QiGIx9Yv22e2dIDrMcweL2AYrvud2ilV8Sjb_qz6HF0G03/exec';
-
-    const AM_SESSIONS = [
-      { id: 'U6_AM',   code: 'U6',   title: '「なんとなく不安」から始める哲学対話', place: 'URBANNET 1F', capacity: 20 },
-      { id: 'U7_1_AM', code: 'U7①', title: '北大生との対話', place: 'URBANNET 2F', capacity: 20 },
-      { id: 'U7_2_AM', code: 'U7②', title: 'お金を学ぶ', place: 'URBANNET 2F', capacity: 20 },
-      { id: 'U8_2_AM', code: 'U8②', title: 'テオ・ヤンセン', place: 'URBANNET 2F', capacity: 20 },
-      { id: 'U8_3_AM', code: 'U8③', title: '木琴づくり', place: 'URBANNET 2F', capacity: 20 },
-      { id: 'A1',      code: 'A1',   title: 'シン・高校生セッション「伝える、その先へ。」', place: '赤れんがホールA', capacity: 80 },
-      { id: 'A2',      code: 'A2',   title: 'シン・高校生セッション「人と自然の、その先へ。」', place: '赤れんがホールB', capacity: 80 },
-      { id: 'A3_1',    code: 'A3①', title: 'INQUIRY EXCHANGE 高校生の探究をつなぐ（10:00〜11:00）', place: '道民ベースA', capacity: 15 },
-      { id: 'A4',      code: 'A4',   title: 'スタンフォード大学「ハートフルネス」', place: '道民ベースB', capacity: 40 }
-    ];
-
-    const PM_SESSIONS = [
-      { id: 'U6_PM',   code: 'U6',   title: '「なんとなく不安」から始める哲学対話', place: 'URBANNET 1F', capacity: 20 },
-      { id: 'U7_1_PM', code: 'U7①', title: '北大生との対話', place: 'URBANNET 2F', capacity: 20 },
-      { id: 'U7_2_PM', code: 'U7②', title: 'お金を学ぶ', place: 'URBANNET 2F', capacity: 20 },
-      { id: 'U8_2_PM', code: 'U8②', title: 'テオ・ヤンセン', place: 'URBANNET 2F', capacity: 20 },
-      { id: 'U8_3_PM', code: 'U8③', title: '木琴づくり', place: 'URBANNET 2F', capacity: 20 },
-      { id: 'A5',      code: 'A5',   title: 'シン・高校生セッション「科学でひらく、その先へ。」', place: '赤れんがホールA', capacity: 80 },
-      { id: 'A6',      code: 'A6',   title: 'シン・高校生セッション「まちをつくる、その先へ。」', place: '赤れんがホールB', capacity: 80 },
-      { id: 'A3_2',    code: 'A3②', title: 'INQUIRY EXCHANGE 高校生の探究をつなぐ（14:00〜15:00）', place: '道民ベースA', capacity: 15 },
-      { id: 'A7',      code: 'A7',   title: '世界の若者が一緒に未来を考える', place: '道民ベースB', capacity: 30 }
-    ];
-
-    let seatsMap = {};
-    let selectedAmId = '';
-    let selectedPmId = '';
-
-    function getRemaining(session) {
-      if (seatsMap[session.id] && typeof seatsMap[session.id].remaining === 'number') {
-        return seatsMap[session.id].remaining;
-      }
-      return session.capacity;
-    }
-
-    function renderSessionGroup(containerId, list, groupName, currentId, onSelect) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = '';
-      list.forEach(s => {
-        const rem = getRemaining(s);
-        const isFull = rem <= 0;
-        const isSel = currentId === s.id && !isFull;
-
-        const label = document.createElement('label');
-        label.className = 'session-item' + (isSel ? ' selected' : '') + (isFull ? ' full' : '');
-
-        const badgeClass = isFull ? 'full' : (rem <= 5 ? 'few' : '');
-        const badgeText = isFull ? '満席' : `残席 ${rem}`;
-
-        label.innerHTML = `
-          <input type="radio" name="${groupName}" value="${s.id}" ${isSel ? 'checked' : ''} ${isFull ? 'disabled' : ''}>
-          <div class="session-body">
-            <div class="session-top">
-              <div><span class="session-code">${s.code}</span><span class="session-title">${s.title}</span></div>
-              <span class="seat-badge ${badgeClass}">${badgeText}</span>
-            </div>
-            <div class="session-place">会場：${s.place}</div>
-          </div>
-        `;
-        if (!isFull) {
-          label.querySelector('input').addEventListener('change', () => onSelect(s.id));
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>シン・北海道 2027 | イベント参加予約プラットフォーム</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans JP"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        urbannet: {
+                            DEFAULT: '#1a5695',
+                            light: '#ebf3fa',
+                            dark: '#123e6d',
+                        },
+                        garden: {
+                            DEFAULT: '#d97724',
+                            light: '#fdf3e7',
+                            dark: '#b35e17',
+                        },
+                        akarenga: {
+                            DEFAULT: '#9c2444',
+                            light: '#faeef1',
+                            dark: '#751831',
+                        },
+                        hyatt: {
+                            DEFAULT: '#6f2232',
+                            light: '#f5ebed',
+                            dark: '#4d1622',
+                        }
+                    }
+                }
+            }
         }
-        container.appendChild(label);
-      });
-    }
+    </script>
+    <style>
+        body {
+            background-color: #f3f5f8;
+            color: #1f2937;
+            padding-bottom: 124px;
+        }
+        .session-card {
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .session-card.is-clickable:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.08);
+        }
+        /* 横並びタイムテーブルのスクロールバー装飾 */
+        .timetable-scroll::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .timetable-scroll::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 9999px;
+        }
+        .timetable-scroll::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translate(-50%, 16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-enter {
+            animation: slideUpFade 0.22s ease-out forwards;
+        }
 
-    function renderAllSessions() {
-      renderSessionGroup('amList', AM_SESSIONS, 'amSession', selectedAmId, id => {
-        selectedAmId = id;
-        renderAllSessions();
-      });
-      renderSessionGroup('pmList', PM_SESSIONS, 'pmSession', selectedPmId, id => {
-        selectedPmId = id;
-        renderAllSessions();
-      });
-    }
+        /* 560px未満（スマホ縦）と560px以上（スマホ横・Googleサイト埋込・タブレット・PC）の自動切替 */
+        .mobile-only-view {
+            display: block;
+        }
+        .wide-only-view {
+            display: none;
+        }
+        @media (min-width: 560px) {
+            .mobile-only-view {
+                display: none !important;
+            }
+            .wide-only-view {
+                display: block !important;
+            }
+        }
 
-    function applySettings(settings) {
-      if (!settings) return;
-      const banner = document.getElementById('closedBanner');
-      const submitBtn = document.getElementById('submitBtn');
-      if (settings.isOpen === false) {
-        banner.textContent = settings.closedMessage || '現在、事前予約の受付を終了しています。';
-        banner.style.display = 'block';
-        submitBtn.disabled = true;
-      } else {
-        banner.style.display = 'none';
-        submitBtn.disabled = false;
-      }
-    }
+        .print-only {
+            display: none;
+        }
 
-    function showError(msg) {
-      const el = document.getElementById('formError');
-      el.textContent = msg;
-      el.style.display = 'block';
-    }
+        /* 印刷専用スタイル：A5縦1枚に予約番号・色違いストラップ表示なしで美しく収める */
+        @page {
+            size: A5 portrait;
+            margin: 8mm;
+        }
+        @media print {
+            body {
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                font-size: 9.5pt !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            #registrationModal {
+                position: static !important;
+                display: block !important;
+                background: transparent !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+            #registrationModal > div {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                max-height: none !important;
+                overflow: visible !important;
+                margin: 0 !important;
+            }
+            #modalCompleteStep {
+                padding: 0 !important;
+            }
+            #printTicketArea {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                border: 1.5px solid #1a5695 !important;
+                border-radius: 10px !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #printTicketBody {
+                padding: 10px 12px !important;
+            }
+            #ticketScheduleRows > div {
+                padding: 5px 8px !important;
+                font-size: 8.5pt !important;
+                line-height: 1.3 !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-urbannet selection:text-white">
 
-    function clearError() {
-      const el = document.getElementById('formError');
-      el.textContent = '';
-      el.style.display = 'none';
-    }
+    <!-- メインUIラッパー（印刷時は非表示） -->
+    <div class="no-print">
+        <!-- ヘッダー -->
+        <header class="bg-white border-b border-slate-200 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <!-- イベントタイトル・開催概要 -->
+                    <div class="flex items-start sm:items-center gap-3.5">
+                        <!-- 公式「シン・北海道」ロゴマーク -->
+                        <div class="shin-logo-slot w-14 h-12 flex items-center justify-center shrink-0" aria-label="シン・北海道 ロゴマーク"></div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-[11px] font-bold tracking-wider text-urbannet bg-urbannet-light px-2.5 py-0.5 rounded-full">高校生のための未来発見イベント</span>
+                                <span class="text-[11px] font-semibold text-slate-500">Co-creating the Future of Youth and Society</span>
+                            </div>
+                            <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900 mt-0.5">シン・北海道 2027 参加予約</h1>
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 mt-1">
+                                <span class="font-bold text-slate-800 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5 text-akarenga" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    2027.3.21 (日) 9:00〜16:00
+                                </span>
+                                <span class="flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5 text-urbannet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                    アーバンネット札幌リンクタワー / 北海道庁旧本庁舎（赤れんが庁舎） / 赤れんがガーデン / HYATT CENTRIC SAPPORO
+                                </span>
+                            </div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">
+                                主催：シン・北海道 実行委員会 / 北海道札幌月寒高等学校 / 北海道大学 COI-NEXT
+                            </div>
+                        </div>
+                    </div>
 
-    document.getElementById('bookingForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      clearError();
+                    <!-- 操作コントロール -->
+                    <div class="flex flex-wrap items-center gap-2.5 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+                        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                            <button type="button" id="filterAllBtn" onclick="setFilterMode('all')"
+                                class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm">
+                                すべて表示
+                            </button>
+                            <button type="button" id="filterReservableBtn" onclick="setFilterMode('reservable')"
+                                class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+                                予約対象のみ
+                            </button>
+                        </div>
 
-      const amObj = AM_SESSIONS.find(s => s.id === selectedAmId);
-      const pmObj = PM_SESSIONS.find(s => s.id === selectedPmId);
-      if (!amObj) return showError('午前の部のセッションを1つ選択してください。');
-      if (!pmObj) return showError('午後の部のセッションを1つ選択してください。');
+                        <!-- 満席枠デモトグル（GAS本番環境では自動非表示） -->
+                        <label id="fullDemoToggleWrapper" for="fullDemoToggle" class="flex items-center gap-2 cursor-pointer bg-slate-50 hover:bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 transition select-none">
+                            <span class="text-xs font-bold text-slate-700">満席枠デモ</span>
+                            <div class="relative">
+                                <input type="checkbox" id="fullDemoToggle" class="sr-only peer" onchange="toggleFullDemo()">
+                                <div class="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:bg-akarenga after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+                            </div>
+                        </label>
 
-      const school = document.getElementById('school').value.trim();
-      const grade = document.getElementById('grade').value;
-      const name = document.getElementById('name').value.trim();
-      const kana = document.getElementById('kana').value.trim();
-      const email = document.getElementById('email').value.trim();
-      const emailConfirm = document.getElementById('emailConfirm').value.trim();
-      const photoConsent = document.querySelector('input[name="photoConsent"]:checked').value;
-      const agree = document.getElementById('privacyAgree').checked;
+                        <button type="button" onclick="clearAllSelections()"
+                            class="text-xs font-bold text-slate-600 hover:text-akarenga bg-white hover:bg-akarenga-light px-3 py-2 rounded-xl border border-slate-200 transition">
+                            選択クリア
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
 
-      if (!school || !grade || !name || !kana || !email) {
-        return showError('必須項目をすべて入力してください。');
-      }
-      if (email !== emailConfirm) {
-        return showError('確認用メールアドレスが一致しません。');
-      }
-      if (!agree) {
-        return showError('個人情報の取り扱いに同意してください。');
-      }
+        <!-- 受付終了バナー（スプレッドシート「受付設定」が受付終了の場合のみ表示） -->
+        <div id="closedNoticeBanner" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+            <div class="bg-rose-50 border-2 border-rose-300 text-rose-900 rounded-2xl p-4 flex items-center gap-3 shadow-sm">
+                <svg class="w-6 h-6 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                <div>
+                    <div class="text-sm font-black">事前予約の受付は終了しました</div>
+                    <div id="closedNoticeText" class="text-xs font-medium mt-0.5">現在、事前予約の受付を終了しています。</div>
+                </div>
+            </div>
+        </div>
 
-      const payload = {
-        school, grade, name, kana, email, photoConsent,
-        amSession: { id: amObj.id, code: amObj.code, title: amObj.title },
-        pmSession: { id: pmObj.id, code: pmObj.code, title: pmObj.title }
-      };
+        <!-- バッジ凡例＆操作ガイド -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-bold text-slate-700 mr-1">バッジ凡例：</span>
+                    <span class="px-2 py-0.5 rounded-full font-bold bg-rose-100 text-rose-700 border border-rose-200">要予約</span>
+                    <span class="px-2 py-0.5 rounded-full font-bold bg-indigo-100 text-indigo-700 border border-indigo-200">発表したい！</span>
+                    <span class="px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">交流したい！</span>
+                    <span class="px-2 py-0.5 rounded-full font-bold bg-slate-100 text-slate-600 border border-slate-200">予約不要</span>
+                    <span class="px-2 py-0.5 rounded-full font-bold bg-hyatt-light text-hyatt border border-hyatt/30">特別選考枠</span>
+                </div>
+                <div class="text-slate-500 flex items-center gap-2">
+                    <span class="mobile-only-view text-[11px] font-bold text-urbannet">※カードをタップすると詳細＆予約画面が開きます</span>
+                    <span class="wide-only-view">※どの企画カードもタップすると詳細説明が開き、そこから予約・切り替えができます</span>
+                </div>
+            </div>
+        </div>
 
-      const submitBtn = document.getElementById('submitBtn');
+        <!-- メイン：タイムテーブルコンテナ -->
+        <main class="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-5" id="timetableRoot"></main>
+
+        <!-- 画面下部固定：マイスケジュールバー -->
+        <div class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-8px_24px_-6px_rgba(0,0,0,0.1)]">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 sm:gap-3">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-1 sm:mb-1.5">
+                            <span class="text-xs font-bold text-slate-700">選択中のマイスケジュール</span>
+                            <span id="selectedCountBadge" class="inline-flex items-center justify-center px-2 py-0.5 text-[11px] font-bold rounded-full bg-urbannet text-white">0件</span>
+                        </div>
+                        <div id="selectedBarList" class="grid grid-cols-2 gap-1.5 sm:gap-2 text-[11px] sm:text-xs"></div>
+                    </div>
+
+                    <div class="shrink-0">
+                        <button type="button" id="openModalBtn" onclick="openRegistrationModal()" disabled
+                            class="w-full md:w-auto px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl font-bold text-xs sm:text-sm text-white bg-akarenga hover:bg-akarenga-dark disabled:bg-slate-300 disabled:cursor-not-allowed transition shadow-md flex items-center justify-center gap-2">
+                            <span>申込情報の入力へ進む</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 企画詳細＆予約アクションモーダル（全プログラム共通） -->
+    <div id="detailModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto" onclick="if(event.target === this) closeDetailModal()">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 my-auto">
+            <div id="detailModalHeader" class="px-5 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span id="detailModalCode" class="px-2.5 py-0.5 rounded-md bg-white/20 text-xs font-black tracking-wide"></span>
+                    <span id="detailModalVenue" class="text-xs font-bold opacity-95"></span>
+                </div>
+                <button type="button" onclick="closeDetailModal()" class="p-1 rounded-lg hover:bg-white/20 transition" aria-label="閉じる">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4">
+                <div id="detailModalBadges" class="flex flex-wrap items-center gap-2"></div>
+                <h3 id="detailModalTitle" class="text-lg sm:text-xl font-black text-slate-900 leading-snug"></h3>
+
+                <div class="bg-slate-50 rounded-xl p-3.5 text-xs space-y-2 border border-slate-200">
+                    <div class="flex items-start gap-2.5 text-slate-700">
+                        <span class="font-bold text-slate-500 w-16 shrink-0">時間</span>
+                        <span id="detailModalTime" class="font-bold text-slate-900"></span>
+                    </div>
+                    <div class="flex items-start gap-2.5 text-slate-700">
+                        <span class="font-bold text-slate-500 w-16 shrink-0">場所</span>
+                        <span id="detailModalLocation" class="font-bold text-slate-900"></span>
+                    </div>
+                    <div id="detailModalCapacityRow" class="hidden flex items-start gap-2.5 text-slate-700">
+                        <span class="font-bold text-slate-500 w-16 shrink-0">定員/残席</span>
+                        <span id="detailModalCapacity" class="font-bold text-slate-900"></span>
+                    </div>
+                    <div id="detailModalPartnerRow" class="hidden flex items-start gap-2.5 text-slate-700">
+                        <span class="font-bold text-slate-500 w-16 shrink-0">連携</span>
+                        <span id="detailModalPartner" class="font-medium text-slate-700"></span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">プログラム概要</div>
+                    <p id="detailModalDesc" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+                </div>
+
+                <div id="detailModalConflictBox" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900">
+                    <div class="flex items-start gap-2">
+                        <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        <div id="detailModalConflictText" class="leading-relaxed font-medium"></div>
+                    </div>
+                </div>
+
+                <div id="detailModalActions" class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 申込フォーム＆完了・A5印刷モーダル -->
+    <div id="registrationModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto border border-slate-200 my-auto">
+            <!-- モーダルヘッダー -->
+            <div class="no-print sticky top-0 bg-urbannet px-6 py-4 flex items-center justify-between text-white z-10">
+                <h2 id="modalTitle" class="text-lg font-bold">参加申込情報の入力</h2>
+                <button type="button" onclick="closeRegistrationModal()" class="p-1 rounded-lg hover:bg-white/15 transition" aria-label="閉じる">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- ステップ1：入力フォーム -->
+            <div id="modalFormStep" class="no-print p-6 space-y-6">
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                    <h3 class="text-xs font-bold text-slate-600 mb-2.5">選択した予約セッション</h3>
+                    <ul id="modalSelectedList" class="space-y-2.5 text-sm"></ul>
+                </div>
+
+                <form id="registrationForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="inputName" class="block text-xs font-bold text-slate-700 mb-1">お名前 <span class="text-akarenga">*</span></label>
+                            <input type="text" id="inputName" required placeholder="例：北海 太郎"
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-urbannet focus:ring-2 focus:ring-urbannet/20 outline-none">
+                        </div>
+                        <div>
+                            <label for="inputKana" class="block text-xs font-bold text-slate-700 mb-1">ふりがな <span class="text-akarenga">*</span></label>
+                            <input type="text" id="inputKana" required placeholder="例：ほっかい たろう"
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-urbannet focus:ring-2 focus:ring-urbannet/20 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="inputSchool" class="block text-xs font-bold text-slate-700 mb-1">学校名 / 所属 <span class="text-akarenga">*</span></label>
+                            <input type="text" id="inputSchool" required placeholder="例：北海道札幌月寒高等学校"
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-urbannet focus:ring-2 focus:ring-urbannet/20 outline-none">
+                        </div>
+                        <div>
+                            <label for="inputGrade" class="block text-xs font-bold text-slate-700 mb-1">学年 / 区分 <span class="text-akarenga">*</span></label>
+                            <select id="inputGrade" required
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-urbannet focus:ring-2 focus:ring-urbannet/20 outline-none">
+                                <option value="高校1年">高校1年</option>
+                                <option value="高校2年">高校2年</option>
+                                <option value="高校3年">高校3年</option>
+                                <option value="中学生">中学生</option>
+                                <option value="保護者/教員/一般">保護者 / 教員 / 一般</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="inputEmail" class="block text-xs font-bold text-slate-700 mb-1">メールアドレス <span class="text-akarenga">*</span></label>
+                            <input type="email" id="inputEmail" required placeholder="example@hokkaido.jp"
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-urbannet focus:ring-2 focus:ring-urbannet/20 outline-none">
+                        </div>
+                        <div>
+                            <label for="inputEmailConfirm" class="block text-xs font-bold text-slate-700 mb-1">メールアドレス（確認用） <span class="text-akarenga">*</span></label>
+                            <input type="email" id="inputEmailConfirm" required placeholder="打ち間違い防止のため再入力"
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-urbannet focus:ring-2 focus:ring-urbannet/20 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- 写真撮影・広報利用の確認（色違いストラップ運用） -->
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2.5">
+                        <div class="text-xs font-bold text-slate-800">
+                            当日の写真撮影・広報利用について <span class="text-akarenga">*</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">
+                            イベントの様子や集合写真を記録・広報（HP・SNS・報告書等）に使用する場合があります。撮影への配慮をご希望の方には、当日受付にて目印となる<strong>色違いのストラップ</strong>をお渡しします。
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                            <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-300 bg-white cursor-pointer hover:border-urbannet transition has-[:checked]:border-urbannet has-[:checked]:bg-urbannet-light/40">
+                                <input type="radio" name="photoConsent" value="ok" checked class="mt-0.5 accent-urbannet">
+                                <div class="text-xs">
+                                    <div class="font-bold text-slate-900">承諾する</div>
+                                    <div class="text-[10px] text-slate-500 mt-0.5">写真撮影・広報利用OK</div>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-300 bg-white cursor-pointer hover:border-amber-500 transition has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50">
+                                <input type="radio" name="photoConsent" value="ng" class="mt-0.5 accent-amber-600">
+                                <div class="text-xs">
+                                    <div class="font-bold text-slate-900">撮影NG（配慮を希望する）</div>
+                                    <div class="text-[10px] text-amber-700 font-semibold mt-0.5">当日受付で色違いストラップをお渡しします</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 個人情報同意 -->
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
+                        <input type="checkbox" id="inputPrivacyAgree" required class="mt-0.5 w-4 h-4 rounded accent-urbannet shrink-0">
+                        <span class="text-xs text-slate-700 leading-relaxed">
+                            入力した個人情報が「シン・北海道 2027」の運営・受付・連絡のみに使用されることに同意します。<span class="text-akarenga font-bold">*</span>
+                        </span>
+                    </label>
+
+                    <!-- エラーメッセージ -->
+                    <div id="formErrorAlert" class="hidden rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 text-xs font-bold leading-relaxed"></div>
+
+                    <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
+                        <button type="button" onclick="closeRegistrationModal()"
+                            class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                            戻って選び直す
+                        </button>
+                        <button type="submit" id="submitRegistrationBtn"
+                            class="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-akarenga hover:bg-akarenga-dark shadow-md transition">
+                            この内容で申し込む
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ステップ2：申込完了・受付提示カード・A5印刷スケジュール -->
+            <div id="modalCompleteStep" class="hidden p-6 space-y-5">
+                <div class="no-print text-center space-y-1">
+                    <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-2">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                    <h3 class="text-lg font-black text-slate-900">参加予約を受け付けました！</h3>
+                    <p id="completeSubMessage" class="text-xs text-slate-600"></p>
+                    <div id="mailFailureWarning" class="hidden mt-2 bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                        ※予約は正常に完了していますが、自動返信メールの送信に失敗しました。必ず下の「受付番号画面」をスクリーンショット保存してください。
+                    </div>
+                </div>
+
+                <!-- 1. スマホ受付提示カード＆印刷用A5スケジュール -->
+                <div id="printTicketArea" class="bg-white rounded-2xl border-2 border-urbannet overflow-hidden shadow-md">
+                    <!-- スマホ提示用バナー（印刷時は非表示） -->
+                    <div class="no-print bg-gradient-to-r from-urbannet to-akarenga text-white px-5 py-4 text-center">
+                        <div class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-black tracking-wide mb-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                            この画面を受付に見せてください
+                        </div>
+                        <div class="text-xs opacity-90 font-bold">予約確認カード引換番号</div>
+                        <div id="ticketNumberBig" class="text-5xl sm:text-6xl font-black tracking-tight mt-0.5 drop-shadow-sm">No. 5</div>
+                        <div id="ticketPhotoBadge" class="hidden mt-2 inline-flex items-center gap-1.5 bg-amber-300 text-amber-950 px-3 py-1 rounded-full text-xs font-black shadow-sm">
+                            写真撮影配慮希望（色違いストラップ）
+                        </div>
+                        <div class="text-[11px] opacity-85 mt-1.5">※スクリーンショット保存、または届いた自動返信メールをご提示ください</div>
+                    </div>
+
+                    <div id="printTicketBody" class="p-5 sm:p-6">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="shin-logo-slot w-11 h-9 flex items-center justify-center shrink-0" aria-label="シン・北海道 ロゴマーク"></div>
+                                <div>
+                                    <div class="text-[10px] font-bold text-urbannet">高校生のための未来発見イベント</div>
+                                    <h4 class="text-base sm:text-lg font-black text-slate-900 leading-tight">シン・北海道 マイスケジュール</h4>
+                                    <div class="text-[11px] text-slate-600 mt-0.5">2027年3月21日(日) 9:00〜16:00</div>
+                                </div>
+                            </div>
+                            <!-- 画面表示用番号（印刷時は非表示） -->
+                            <div class="no-print text-right">
+                                <span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 font-mono text-xs font-black text-slate-800" id="ticketIdDisplay">No.5</span>
+                            </div>
+                        </div>
+
+                        <!-- 参加者情報 -->
+                        <div class="grid grid-cols-3 gap-2.5 bg-slate-50 rounded-xl p-3 border border-slate-200 mb-3 text-xs">
+                            <div>
+                                <div class="text-[10px] text-slate-500 font-bold">学校名 / 所属</div>
+                                <div class="font-black text-slate-900 text-xs sm:text-sm mt-0.5" id="ticketSchool"></div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] text-slate-500 font-bold">学年 / 区分</div>
+                                <div class="font-black text-slate-900 text-xs sm:text-sm mt-0.5" id="ticketGrade"></div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] text-slate-500 font-bold">氏名</div>
+                                <div class="font-black text-slate-900 text-xs sm:text-sm mt-0.5" id="ticketName"></div>
+                            </div>
+                        </div>
+
+                        <!-- 当日の行動スケジュール（オープニング〜クロージング） -->
+                        <div class="space-y-1.5 text-xs">
+                            <div class="font-bold text-slate-700 mb-1">当日のスケジュール（オープニング〜クロージング）</div>
+                            <div id="ticketScheduleRows" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden"></div>
+                        </div>
+
+                        <div class="mt-3 pt-2.5 border-t border-dashed border-slate-300 flex items-center justify-between text-[10px] text-slate-500">
+                            <span class="no-print">※当日受付にて、こちらの番号の「予約スケジュール（A5）」をお渡しします。</span>
+                            <span class="print-only">※プログラムは予告なく変更になる場合があります。</span>
+                            <span class="shrink-0 ml-2 font-bold">シン・北海道 実行委員会</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 自動返信メール控えプレビュー -->
+                <details class="no-print bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+                    <summary class="px-4 py-3 text-xs font-bold text-slate-700 cursor-pointer hover:bg-slate-100 transition flex items-center justify-between">
+                        <span>自動返信メール控えプレビューを確認する</span>
+                        <span class="text-[11px] text-urbannet font-semibold">クリックで開閉</span>
+                    </summary>
+                    <div class="p-4 border-t border-slate-200 bg-white">
+                        <div class="text-xs font-bold text-slate-600 mb-2" id="mailPreviewSubject"></div>
+                        <pre id="mailPreviewBody" class="text-xs text-slate-700 whitespace-pre-wrap font-sans bg-slate-50 p-3.5 rounded-lg border border-slate-200 leading-relaxed"></pre>
+                    </div>
+                </details>
+
+                <!-- 3. スプレッドシート記録プレビュー（デモ環境のみ表示） -->
+                <div id="demoSpreadsheetBox" class="no-print bg-slate-900 rounded-xl p-4 text-slate-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-emerald-400">GAS連携：Googleスプレッドシート 記録データ（1行分）</span>
+                        <button type="button" onclick="copyTSV()" class="text-[11px] bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded text-white transition">
+                            TSVコピー
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs border-collapse" id="spreadsheetPreviewTable"></table>
+                    </div>
+                </div>
+
+                <!-- アクションボタン -->
+                <div class="no-print flex flex-col sm:flex-row items-center justify-end gap-3 pt-2">
+                    <button type="button" onclick="window.print()"
+                        class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        A5サイズで印刷 / PDF保存
+                    </button>
+                    <button type="button" onclick="closeRegistrationModal()"
+                        class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                        閉じる
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toastContainer" class="no-print fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+    <script>
+        // =========================================================================
+        // 0. 公式ロゴ設定（URLを設定すると自動で <img> 表示に切り替わります）
+        // =========================================================================
+        const CUSTOM_LOGO_URL = '';
+
+        const OFFICIAL_LOGO_SVG = `
+            <svg viewBox="0 0 240 190" class="w-full h-full object-contain drop-shadow-sm" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="シン・北海道 ロゴマーク">
+                <defs>
+                    <clipPath id="shinOfficialClip">
+                        <path d="M98 4 C108 0, 128 0, 138 4 L232 64 C239 69, 240 78, 240 89 L240 120 C240 123, 238 125, 234 126 L136 186 C126 191, 117 191, 108 185 L68 159 L60 185 C59 188, 56 189, 52 189 L8 189 C3 189, 1 186, 1 180 L1 86 C1 77, 5 70, 13 64 Z"/>
+                    </clipPath>
+                </defs>
+                <g clip-path="url(#shinOfficialClip)">
+                    <!-- 左：ミント〜深緑 -->
+                    <polygon points="0,68 38,44 54,126 0,162" fill="#84c98b"/>
+                    <polygon points="38,44 98,3 116,54 83,109 54,126" fill="#5ab767"/>
+                    <polygon points="98,3 128,53 116,54" fill="#177e3d"/>
+                    <polygon points="0,162 54,126 60,189 0,189" fill="#b7e0c2"/>
+                    <polygon points="54,126 83,109 68,159 60,189" fill="#95d2a1"/>
+                    <!-- 右上：水色〜青 -->
+                    <polygon points="98,3 138,1 129,20 128,53" fill="#94d5e0"/>
+                    <polygon points="138,1 236,64 129,20" fill="#7eced9"/>
+                    <polygon points="129,20 236,64 240,122 203,122 128,53" fill="#3bb6c2"/>
+                    <polygon points="128,53 203,122 162,108" fill="#1f99c1"/>
+                    <polygon points="162,108 203,122 154,123" fill="#136bb4"/>
+                    <!-- 下：マゼンタ〜オレンジ〜レモンイエロー -->
+                    <polygon points="83,109 92,123 68,159" fill="#d91d6a"/>
+                    <polygon points="92,123 155,123 183,144 122,190 68,159" fill="#ed7256"/>
+                    <polygon points="155,123 203,122 183,144" fill="#f3bd54"/>
+                    <polygon points="183,144 203,122 240,122 240,126 196,152" fill="#f8dc65"/>
+                    <polygon points="122,190 183,144 196,152 132,190" fill="#f4a44c"/>
+                </g>
+                <!-- 中央：白の角丸三角形 -->
+                <path d="M113 54 Q121 43 129 54 L159 109 Q165 123 151 123 L92 123 Q78 123 84 109 Z" fill="#ffffff"/>
+            </svg>
+        `;
+
+        function renderOfficialLogos() {
+            const slots = document.querySelectorAll('.shin-logo-slot');
+            const html = CUSTOM_LOGO_URL
+                ? `<img src="${CUSTOM_LOGO_URL}" alt="シン・北海道 ロゴマーク" class="w-full h-full object-contain">`
+                : OFFICIAL_LOGO_SVG;
+            slots.forEach(slot => {
+                slot.innerHTML = html;
+            });
+        }
+
+        // =========================================================================
+        // 1. 最新プログラムデータ（2026年12月19日確定版）
+        // badgeType: 'reserve' (要予約) | 'present' (発表したい！) | 'exchange' (交流したい！) | 'free' (予約不要) | 'special' (特別選考枠)
+        // =========================================================================
+        const PROGRAMS = [
+            // --- 9:00〜 ---
+            {
+                id: 'OPEN', code: 'OPEN', row: 'r900', venue: 'URBANNET',
+                title: '開会宣言', location: '1F アトリウム',
+                timeText: '9:00〜', startMin: 540, endMin: 550,
+                badgeType: 'free', selectable: false,
+                desc: 'シン・北海道 2027 の幕開けとなるイベント全体の開会宣言です。予約不要でどなたでもご参加いただけます。'
+            },
+
+            // --- 9:10〜 ---
+            {
+                id: 'U1', code: 'U1', row: 'r910', venue: 'URBANNET',
+                title: 'オープニング「自分の可能性や世界の見方を変える」', location: '1F アトリウム',
+                timeText: '9:10〜', startMin: 550, endMin: 595,
+                badgeType: 'free', selectable: false,
+                partner: '平本健太氏（北海道大学大学院経済学研究院） / 白井一幸氏（2023WBC侍ジャパンヘッドコーチ）',
+                desc: 'Mindset Shift Talk。未来に不安を感じている高校生に、2人のメンターがメッセージを届けます。「未来を楽しみにできる自分に出会う」そのきっかけをつくるオープニングトークです。'
+            },
+
+            // --- 10:00〜12:00（午前の部） URBANNET会場 ---
+            {
+                id: 'U2_AM', code: 'U2', row: 'am', block: 'am', venue: 'URBANNET',
+                title: 'HAHAHANO.LABO SHOP', location: 'アトリウム',
+                timeText: '10:00〜12:00', startMin: 600, endMin: 720,
+                badgeType: 'free', selectable: false,
+                partner: 'HAHAHANO.LABO',
+                desc: '多くの人たちが新たな「可能性」や「つながり」に目を向けるアートなお店。予約不要で自由に立ち寄れます。'
+            },
+            {
+                id: 'U3_AM', code: 'U3', row: 'am', block: 'am', venue: 'URBANNET',
+                title: 'TALK CAFE「食のストーリー」', location: 'アトリウム',
+                timeText: '10:00〜12:00', startMin: 600, endMin: 720,
+                badgeType: 'free', selectable: false,
+                partner: '三笠高校調理部 / ブーランジェリーコロン / とわの森三愛高校＜モーグルト＞ / 鹿肉試食 / 野村ファーム北海道 / レストランAri×北海道大学病院 / 酪農学園大学アイス / Coca-Cola',
+                desc: '三笠高校調理部「食材のストーリーを知る」、北海道産小麦使用パン、飲むヨーグルト＜モーグルト＞、鹿肉試食、野村ファーム北海道、レストランAri×北海道大学病院、酪農学園大学アイス、Coca-Colaなど、食を通じて北海道の魅力とストーリーを味わえます。'
+            },
+            {
+                id: 'U4_AM', code: 'U4', row: 'am', block: 'am', venue: 'URBANNET',
+                title: '自分を責めがちな私たちへ〜ケアし合える共同体〜', location: '1F',
+                timeText: '10:00〜12:00', startMin: 600, endMin: 720,
+                badgeType: 'free', selectable: false,
+                partner: 'はくだい発達心理学ゼミ / ダイヤ書房ヒシガタ文庫 / 北海道大学 / 氏家記念こどもクリニック',
+                desc: 'あなたは「悩みを相談できる人」いますか？対話と本を通じて、自分を責めがちな心をほぐし、ケアし合える関係やつながりを考えます。'
+            },
+            {
+                id: 'U5_AM', code: 'U5', row: 'am', block: 'am', venue: 'URBANNET',
+                title: 'ZINE わたしの視点をひらく', location: '1F',
+                timeText: '10:00〜12:00', startMin: 600, endMin: 720,
+                badgeType: 'free', selectable: false,
+                partner: '北海道大学',
+                desc: '自分と向き合い、新しい視点をひらくZINE（リトルプレス）の展示・体験ブースです。予約不要で自由にご覧いただけます。'
+            },
+            {
+                id: 'U6_AM', code: 'U6', row: 'am', block: 'am', venue: 'URBANNET',
+                title: '「なんとなく不安」から始める哲学対話', location: '1F',
+                timeText: '10:00〜12:00', startMin: 600, endMin: 720,
+                badgeType: 'reserve', selectable: true, capacity: 20, seats: 12, demoFull: false,
+                partner: '一般社団法人哲学相談おんころ',
+                desc: '大学・進路が決まらない、AIで仕事がなくなるかも、やりたいことが見つからない…そんな高校生の「なんとなく不安」をみんなで対話して探ります。'
+            },
+            {
+                id: 'U7_1_AM', code: 'U7 ①', row: 'am', block: 'am', venue: 'URBANNET',
+                title: 'TALK CAFE ①北大生との対話', location: '2F',
+                timeText: '10:00〜12:00', startMin: 600, endMin: 720,
+                badgeType: 'reserve', selectable: true, capacity: 20, seats: 14, demoFull: false,
+                partner: '北海道大学',
+                desc: '〜秘密基地プロジェクト〜 高校生に、新たなワクワクと一歩を踏み出す勇気を。大学生活や進路、日々のモヤモヤまで北大生と気軽に語り合えるトークカフェです。'
+            },
+            {
+                id: 'U7_2_AM', code: 'U7 ②', row: 'am', block: 'am', venue: 'URBANNET',
+                title: 'TALK CAFE ②お金を学ぶ', location: '2F',
+                timeText: '10:00〜12:00', startMin: 600, endMin: 720,
+                badgeType: 'reserve', selectable: true, capacity: 20, seats: 10, demoFull: true,
+                partner: '金融のプロと社会連携サークルきづき・きずき / NOMURA',
+                desc: 'お金を学ぶことは、未来の選択肢を増やすこと。金融のプロと一緒に、お金の持つ可能性を探りながら自分らしい生き方や北海道の未来を考えます。'
+            },
+            {
+                id: 'U8_W_AM', code: 'U8', row: 'am', block: 'am', venue: 'URBANNET',
+                title: 'わたしの願い、みんなの未来', location: '2F ロビー',
+                timeText: '10:00〜12:00', startMin: 600, endMin: 720,
+                badgeType: 'free', selectable: false,
+                desc: 'MY WISH, OUR FUTURE。一人ひとりの願いをみんなでつなぎ、未来の景色を描く自由参加型企画です。'
+            },
+            {
+                id: 'U8_1_AM', code: 'U8 ①', row: 'am', block: 'am', venue: 'URBANNET',
+                title: 'WORKSHOP ①ヒグマ VR', location: '2F',
+                timeText: '10:00〜12:00', startMin: 600, endMin: 720,
+                badgeType: 'free', selectable: false,
+                partner: 'NHK札幌放送局',
+                desc: 'ヒグマとどう向き合う VRで体験しよう。VRゴーグルを使って北海道の自然やヒグマとの向き合い方をリアルに体験します。'
+            },
+            {
+                id: 'U8_2_AM', code: 'U8 ②', row: 'am', block: 'am', venue: 'URBANNET',
+                title: 'WORKSHOP ②テオ・ヤンセン', location: '2F',
+                timeText: '10:00〜12:00', startMin: 600, endMin: 720,
+                badgeType: 'reserve', selectable: true, capacity: 20, seats: 9, demoFull: false,
+                partner: '学研ホールディングス',
+                desc: 'テオ・ヤンセンのミニ・ビースト。風で動くアートロボットを組み立て、チームで競うものづくりワークショップです。'
+            },
+            {
+                id: 'U8_3_AM', code: 'U8 ③', row: 'am', block: 'am', venue: 'URBANNET',
+                title: 'WORKSHOP ③木琴づくり', location: '2F',
+                timeText: '10:00〜12:00', startMin: 600, endMin: 720,
+                badgeType: 'reserve', selectable: true, capacity: 20, seats: 7, demoFull: false,
+                partner: '士幌高校',
+                desc: '士幌高校 木琴づくりワークショップ。防風林の風倒木に注目し、未利用資源を活用したオリジナル木琴づくりを体験します。'
+            },
+
+            // --- 10:00〜12:00（午前の部） AKARENGA会場 ---
+            {
+                id: 'A1', code: 'A1', row: 'am', block: 'am', venue: 'AKARENGA',
+                title: 'シン・高校生セッション「伝える、その先へ。」', location: '赤れんがホールA',
+                timeText: '10:00〜12:00', startMin: 600, endMin: 720,
+                badgeType: 'reserve', selectable: true, capacity: 80, seats: 32, demoFull: false,
+                partner: 'HBC北海道放送 × 高校生（COMMUNICATION / Sitakke）',
+                desc: 'SNS、動画、テレビ、言葉。情報があふれる時代に人の心を動かす「伝える」とは何だろう？伝えるプロと高校生が出会い、新しい発信の可能性を探ります。'
+            },
+            {
+                id: 'A2', code: 'A2', row: 'am', block: 'am', venue: 'AKARENGA',
+                title: 'シン・高校生セッション「人と自然の、その先へ。」', location: '赤れんがホールB',
+                timeText: '10:00〜12:00', startMin: 600, endMin: 720,
+                badgeType: 'reserve', selectable: true, capacity: 80, seats: 28, demoFull: false,
+                partner: 'コンサドーレ × 高校生（ENVIRONMENT）',
+                desc: '変わりゆく海や森、野生動物との共生。自然を守るだけでなく、自然と共に生きる未来の可能性をみんなで考えます。'
+            },
+            {
+                id: 'A3_1', code: 'A3 ①', row: 'am', block: 'am', venue: 'AKARENGA',
+                title: 'INQUIRY EXCHANGE 高校生の探究をつなぐ（①）', location: '道民ベースA',
+                timeText: '10:00〜11:00', startMin: 600, endMin: 660,
+                badgeType: 'present', selectable: true, isShortSlot: true, capacity: 15, seats: 8, demoFull: false,
+                desc: '高校生だからこそいま見えているもの・気づけることがある。普段の探究活動を持ち寄り、他校の高校生と発表・交流します。（①10:00〜11:00）'
+            },
+            {
+                id: 'A4', code: 'A4', row: 'am', block: 'am', venue: 'AKARENGA',
+                title: 'スタンフォード大学「ハートフルネス」', location: '道民ベースB',
+                timeText: '10:00〜12:00', startMin: 600, endMin: 720,
+                badgeType: 'reserve', selectable: true, capacity: 40, seats: 16, demoFull: true,
+                partner: 'GLOBAL DIALOGUE / スティーブン・マーフィ重松氏',
+                desc: 'GLOBAL DIALOGUE 世界を知る。スタンフォード大学のスティーブン・マーフィ重松氏とともに「ハートフルネス」を体験する特別セッションです。'
+            },
+
+            // --- 10:00〜12:00（午前の部） HYATT会場 ---
+            {
+                id: 'SKY17_AM', code: 'SKY17', row: 'am', block: 'am', venue: 'HYATT',
+                title: 'SKY17「17歳 可能性を行動に変える」', location: 'HYATT CENTRIC SAPPORO 17F',
+                timeText: '10:00〜12:00', startMin: 600, endMin: 720,
+                badgeType: 'special', selectable: false,
+                desc: '地上17階に集う、異なる関心と価値観を持つ17歳の高校生17人による挑戦と応援の特別プロジェクトです。（特別選考枠・別途募集のため一般予約対象外）'
+            },
+
+            // --- 昼・交流枠 ---
+            {
+                id: 'GARDEN_SIT', code: 'GARDEN', row: 'lunch', venue: 'GARDEN',
+                title: 'SIT Band - 札幌国際情報高校吹奏楽団 パフォーマンス（12:15〜） / ※参加者集合写真撮影（12:45〜）',
+                location: '赤れんがガーデン（赤れんが庁舎前庭）',
+                timeText: '12:15〜12:45', startMin: 735, endMin: 765,
+                badgeType: 'free', selectable: false,
+                desc: 'Dancing & Playing! 札幌国際情報高校吹奏楽団による迫力のパフォーマンス（12:15〜）。終了後の12:45からは参加者集合写真撮影を行います。'
+            },
+            {
+                id: 'AKARENGA_FOOD', code: '11:00〜14:00', row: 'lunch', venue: 'AKARENGA',
+                title: 'HOKKAIDO FOOD PARK / TEEN\'S MARKET / OPEN TALK LOUNGE 参加者の交流空間',
+                location: '赤れんがガーデン / 道民ベースB',
+                timeText: '11:00〜14:00', startMin: 660, endMin: 840,
+                badgeType: 'free', selectable: false,
+                desc: '赤れんがガーデンでのHOKKAIDO FOOD PARK・TEEN\'S MARKETと、道民ベースBのOPEN TALK LOUNGE（参加者の交流空間）。予約不要で自由に出入りできます。'
+            },
+
+            // --- 13:00〜15:00（午後の部） URBANNET会場 ---
+            {
+                id: 'U2_PM', code: 'U2', row: 'pm', block: 'pm', venue: 'URBANNET',
+                title: 'HAHAHANO.LABO SHOP', location: 'アトリウム',
+                timeText: '13:00〜15:00', startMin: 780, endMin: 900,
+                badgeType: 'free', selectable: false,
+                partner: 'HAHAHANO.LABO',
+                desc: '多くの人たちが新たな「可能性」や「つながり」に目を向けるアートなお店。予約不要で自由に立ち寄れます。'
+            },
+            {
+                id: 'U3_PM', code: 'U3', row: 'pm', block: 'pm', venue: 'URBANNET',
+                title: 'TALK CAFE「食のストーリー」', location: 'アトリウム',
+                timeText: '13:00〜15:00', startMin: 780, endMin: 900,
+                badgeType: 'free', selectable: false,
+                partner: '三笠高校調理部 / ブーランジェリーコロン / とわの森三愛高校＜モーグルト＞ / 鹿肉試食 / 野村ファーム北海道 / レストランAri×北海道大学病院 / 酪農学園大学アイス / Coca-Cola',
+                desc: '三笠高校調理部「食材のストーリーを知る」、北海道産小麦使用パン、飲むヨーグルト＜モーグルト＞、鹿肉試食、酪農学園大学アイスなど、食を通じて北海道の魅力とストーリーを味わえます。'
+            },
+            {
+                id: 'U4_PM', code: 'U4', row: 'pm', block: 'pm', venue: 'URBANNET',
+                title: '自分を責めがちな私たちへ〜ケアし合える共同体〜', location: '1F',
+                timeText: '13:00〜15:00', startMin: 780, endMin: 900,
+                badgeType: 'free', selectable: false,
+                partner: 'はくだい発達心理学ゼミ / ダイヤ書房ヒシガタ文庫 / 北海道大学 / 氏家記念こどもクリニック',
+                desc: 'あなたは「悩みを相談できる人」いますか？対話と本を通じて、自分を責めがちな心をほぐし、ケアし合える関係やつながりを考えます。'
+            },
+            {
+                id: 'U5_PM', code: 'U5', row: 'pm', block: 'pm', venue: 'URBANNET',
+                title: 'ZINE わたしの視点をひらく', location: '1F',
+                timeText: '13:00〜15:00', startMin: 780, endMin: 900,
+                badgeType: 'free', selectable: false,
+                partner: '北海道大学',
+                desc: '自分と向き合い、新しい視点をひらくZINE（リトルプレス）の展示・体験ブースです。予約不要で自由にご覧いただけます。'
+            },
+            {
+                id: 'U6_PM', code: 'U6', row: 'pm', block: 'pm', venue: 'URBANNET',
+                title: '「なんとなく不安」から始める哲学対話', location: '1F',
+                timeText: '13:00〜15:00', startMin: 780, endMin: 900,
+                badgeType: 'reserve', selectable: true, capacity: 20, seats: 14, demoFull: false,
+                partner: '一般社団法人哲学相談おんころ',
+                desc: '大学・進路が決まらない、AIで仕事がなくなるかも、やりたいことが見つからない…そんな高校生の「なんとなく不安」をみんなで対話して探ります。'
+            },
+            {
+                id: 'U7_1_PM', code: 'U7 ①', row: 'pm', block: 'pm', venue: 'URBANNET',
+                title: 'TALK CAFE ①北大生との対話', location: '2F',
+                timeText: '13:00〜15:00', startMin: 780, endMin: 900,
+                badgeType: 'reserve', selectable: true, capacity: 20, seats: 12, demoFull: false,
+                partner: '北海道大学',
+                desc: '〜秘密基地プロジェクト〜 高校生に、新たなワクワクと一歩を踏み出す勇気を。大学生活や進路、日々のモヤモヤまで北大生と気軽に語り合えるトークカフェです。'
+            },
+            {
+                id: 'U7_2_PM', code: 'U7 ②', row: 'pm', block: 'pm', venue: 'URBANNET',
+                title: 'TALK CAFE ②お金を学ぶ', location: '2F',
+                timeText: '13:00〜15:00', startMin: 780, endMin: 900,
+                badgeType: 'reserve', selectable: true, capacity: 20, seats: 11, demoFull: false,
+                partner: '金融のプロと社会連携サークルきづき・きずき / NOMURA',
+                desc: 'お金を学ぶことは、未来の選択肢を増やすこと。金融のプロと一緒に、お金の持つ可能性を探りながら自分らしい生き方や北海道の未来を考えます。'
+            },
+            {
+                id: 'U8_W_PM', code: 'U8', row: 'pm', block: 'pm', venue: 'URBANNET',
+                title: 'わたしの願い、みんなの未来', location: '2F ロビー',
+                timeText: '13:00〜15:00', startMin: 780, endMin: 900,
+                badgeType: 'free', selectable: false,
+                desc: 'MY WISH, OUR FUTURE。一人ひとりの願いをみんなでつなぎ、未来の景色を描く自由参加型企画です。'
+            },
+            {
+                id: 'U8_1_PM', code: 'U8 ①', row: 'pm', block: 'pm', venue: 'URBANNET',
+                title: 'WORKSHOP ①ヒグマ VR', location: '2F',
+                timeText: '13:00〜15:00', startMin: 780, endMin: 900,
+                badgeType: 'free', selectable: false,
+                partner: 'NHK札幌放送局',
+                desc: 'ヒグマとどう向き合う VRで体験しよう。VRゴーグルを使って北海道の自然やヒグマとの向き合い方をリアルに体験します。'
+            },
+            {
+                id: 'U8_2_PM', code: 'U8 ②', row: 'pm', block: 'pm', venue: 'URBANNET',
+                title: 'WORKSHOP ②テオ・ヤンセン', location: '2F',
+                timeText: '13:00〜15:00', startMin: 780, endMin: 900,
+                badgeType: 'reserve', selectable: true, capacity: 20, seats: 8, demoFull: false,
+                partner: '学研ホールディングス',
+                desc: 'テオ・ヤンセンのミニ・ビースト。風で動くアートロボットを組み立て、チームで競うものづくりワークショップです。'
+            },
+            {
+                id: 'U8_3_PM', code: 'U8 ③', row: 'pm', block: 'pm', venue: 'URBANNET',
+                title: 'WORKSHOP ③木琴づくり', location: '2F',
+                timeText: '13:00〜15:00', startMin: 780, endMin: 900,
+                badgeType: 'reserve', selectable: true, capacity: 20, seats: 6, demoFull: false,
+                partner: '士幌高校',
+                desc: '士幌高校 木琴づくりワークショップ。防風林の風倒木に注目し、未利用資源を活用したオリジナル木琴づくりを体験します。'
+            },
+
+            // --- 13:00〜15:00（午後の部） AKARENGA会場 ---
+            {
+                id: 'A5', code: 'A5', row: 'pm', block: 'pm', venue: 'AKARENGA',
+                title: 'シン・高校生セッション「科学でひらく、その先へ。」', location: '赤れんがホールA',
+                timeText: '13:00〜15:00', startMin: 780, endMin: 900,
+                badgeType: 'reserve', selectable: true, capacity: 80, seats: 30, demoFull: false,
+                partner: 'NHK札幌放送局 × 高校生（SCIENCE × TECHNOLOGY）',
+                desc: 'AI、宇宙、ロボット、生命科学。最先端の研究と高校生の探究が交差する場所で、まだ見ぬ可能性を一緒に考えます。'
+            },
+            {
+                id: 'A6', code: 'A6', row: 'pm', block: 'pm', venue: 'AKARENGA',
+                title: 'シン・高校生セッション「まちをつくる、その先へ。」', location: '赤れんがホールB',
+                timeText: '13:00〜15:00', startMin: 780, endMin: 900,
+                badgeType: 'reserve', selectable: true, capacity: 80, seats: 24, demoFull: true,
+                partner: 'オクラホマ河野真也氏 × 高校生（COMMUNITY）',
+                desc: '自分たちのまちにこれからも残したいものは何だろう？地域の魅力や課題を見つめ直し、誰もが暮らしたくなる未来のまちを一緒につくります。'
+            },
+            {
+                id: 'A3_2', code: 'A3 ②', row: 'pm', block: 'pm', venue: 'AKARENGA',
+                title: 'INQUIRY EXCHANGE 高校生の探究をつなぐ（②）', location: '道民ベースA',
+                timeText: '14:00〜15:00', startMin: 840, endMin: 900,
+                badgeType: 'present', selectable: true, isShortSlot: true, capacity: 15, seats: 9, demoFull: false,
+                desc: '高校生同士で探究の問いや発見をつなぐ発表・交流セッションです。（②14:00〜15:00）'
+            },
+            {
+                id: 'A7', code: 'A7', row: 'pm', block: 'pm', venue: 'AKARENGA',
+                title: '世界の若者が一緒に未来を考える', location: '道民ベースB',
+                timeText: '13:00〜15:00', startMin: 780, endMin: 900,
+                badgeType: 'exchange', selectable: true, capacity: 30, seats: 18, demoFull: false,
+                partner: 'アフリカ × タイ × 日本 / 北海道大学 / 武蔵野大学 / Hokarica',
+                desc: 'GLOBAL DIALOGUE アフリカ×タイ×日本。海外の同世代とつながり、グローバルな視点で未来を語り合います。'
+            },
+
+            // --- 13:00〜15:00（午後の部） HYATT会場 ---
+            {
+                id: 'SKY17_PM', code: 'SKY17', row: 'pm', block: 'pm', venue: 'HYATT',
+                title: 'SKY17「17歳 可能性を行動に変える」', location: 'HYATT CENTRIC SAPPORO 17F',
+                timeText: '13:00〜15:00', startMin: 780, endMin: 900,
+                badgeType: 'special', selectable: false,
+                desc: '地上17階に集う、異なる関心と価値観を持つ17歳の高校生17人による挑戦と応援の特別プロジェクトです。（特別選考枠・別途募集のため一般予約対象外）'
+            },
+
+            // --- 15:15〜16:00 ---
+            {
+                id: 'U9', code: 'U9', row: 'r1515', venue: 'URBANNET',
+                title: 'クロージング「自分の未来と次の一歩を描き直す」', location: '1F アトリウム',
+                timeText: '15:15〜', startMin: 915, endMin: 945,
+                badgeType: 'free', selectable: false,
+                partner: '平本健太氏 / 白井一幸氏',
+                desc: 'Redesign Talk。1日の体験を振り返り、2人のメンターとともに自分の未来と次の一歩を描き直す全体クロージングセッションです。'
+            },
+            {
+                id: 'CLOSE', code: 'CLOSE', row: 'r1515', venue: 'URBANNET',
+                title: '閉会宣言（15:45〜）＆ ※参加者集合写真撮影（15:50〜）', location: '1F アトリウム',
+                timeText: '15:45〜16:00', startMin: 945, endMin: 960,
+                badgeType: 'free', selectable: false,
+                desc: '閉会宣言（15:45〜）の後、15:50より参加者全員での集合写真撮影を行います。'
+            }
+        ];
+
+        // =========================================================================
+        // 2. アプリケーション状態管理
+        // =========================================================================
+        const isGasEnv = (typeof google !== 'undefined' && google.script && google.script.run);
+        let selectedIds = new Set();
+        let filterMode = 'all';
+        let isFullDemoMode = false;
+        let mobileVenueTab = 'ALL';
+        let mobileViewMode = 'card';
+        let lastTSV = '';
+        let demoCounter = 5;
+        let isRegistrationOpen = true;
+
+        // =========================================================================
+        // 3. 判定ロジック（満席・時間重複）
+        // =========================================================================
+        function isSessionFull(p) {
+            if (!p || !p.selectable) return false;
+            if (!isGasEnv && isFullDemoMode && p.demoFull) return true;
+            return p.seats <= 0;
+        }
+
+        function isOverlapping(a, b) {
+            return a.startMin < b.endMin && b.startMin < a.endMin;
+        }
+
+        function getConflictingSession(target) {
+            if (!target || !target.selectable) return null;
+            for (const id of selectedIds) {
+                if (id === target.id) continue;
+                const selected = PROGRAMS.find(p => p.id === id);
+                if (selected && isOverlapping(target, selected)) {
+                    return selected;
+                }
+            }
+            return null;
+        }
+
+        // =========================================================================
+        // 4. UIヘルパー
+        // =========================================================================
+        function getBadgeHTML(badgeType) {
+            switch (badgeType) {
+                case 'reserve':
+                    return `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200 whitespace-nowrap">要予約</span>`;
+                case 'present':
+                    return `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 border border-indigo-200 whitespace-nowrap">発表したい！</span>`;
+                case 'exchange':
+                    return `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 whitespace-nowrap">交流したい！</span>`;
+                case 'special':
+                    return `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-hyatt-light text-hyatt border border-hyatt/30 whitespace-nowrap">特別選考枠</span>`;
+                default:
+                    return `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">予約不要</span>`;
+            }
+        }
+
+        function getVenueColors(venue) {
+            switch (venue) {
+                case 'URBANNET':
+                    return { bg: 'bg-urbannet', border: 'border-l-urbannet', headerBg: 'bg-urbannet' };
+                case 'GARDEN':
+                    return { bg: 'bg-garden', border: 'border-l-garden', headerBg: 'bg-garden' };
+                case 'AKARENGA':
+                    return { bg: 'bg-akarenga', border: 'border-l-akarenga', headerBg: 'bg-akarenga' };
+                case 'HYATT':
+                    return { bg: 'bg-hyatt', border: 'border-l-hyatt', headerBg: 'bg-hyatt' };
+                default:
+                    return { bg: 'bg-slate-600', border: 'border-l-slate-400', headerBg: 'bg-slate-700' };
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(message, type = 'default') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const bgClass = type === 'success' ? 'bg-emerald-700' : type === 'error' ? 'bg-rose-700' : 'bg-slate-800';
+            container.innerHTML = `
+                <div class="toast-enter ${bgClass} text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap max-w-[90vw] truncate">
+                    ${message}
+                </div>
+            `;
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { container.innerHTML = ''; }, 2600);
+        }
+
+        function showFormError(msg) {
+            const el = document.getElementById('formErrorAlert');
+            if (!el) return;
+            if (msg) {
+                el.textContent = msg;
+                el.classList.remove('hidden');
+            } else {
+                el.textContent = '';
+                el.classList.add('hidden');
+            }
+        }
+
+        // =========================================================================
+        // 5. カード描画（横並び表用／スマホ縦型用）
+        // =========================================================================
+        function renderCard(p) {
+            const isSelected = selectedIds.has(p.id);
+            const isFull = isSessionFull(p);
+            const conflict = !isSelected ? getConflictingSession(p) : null;
+            const isLocked = Boolean(conflict);
+            const vc = getVenueColors(p.venue);
+
+            let cardStyle = 'bg-white border border-slate-200 hover:border-slate-400 cursor-pointer is-clickable shadow-sm';
+            let rightStatus = '';
+
+            if (isSelected) {
+                cardStyle = 'bg-emerald-50/90 border-2 border-emerald-500 ring-2 ring-emerald-500/20 cursor-pointer shadow-md is-clickable';
+                rightStatus = `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white">✓ 選択中</span>`;
+            } else if (isFull) {
+                cardStyle = 'bg-slate-100 border border-slate-200 opacity-75 cursor-pointer hover:opacity-95';
+                rightStatus = `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">満席</span>`;
+            } else if (isLocked) {
+                cardStyle = 'bg-slate-100/90 border border-slate-200 opacity-60 cursor-pointer hover:opacity-90 grayscale-[40%]';
+                rightStatus = `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">同時間帯ロック</span>`;
+            } else if (!p.selectable) {
+                cardStyle = 'bg-slate-50/70 border border-slate-200/90 hover:border-slate-300 cursor-pointer';
+            }
+
+            const seatsHTML = p.selectable
+                ? `<span class="text-[10px] font-bold ${isFull ? 'text-rose-600' : 'text-slate-500'}">残席 ${isFull ? 0 : p.seats}/${p.capacity}</span>`
+                : `<span class="text-[10px] text-slate-400">詳細を見る</span>`;
+
+            const timeChip = p.isShortSlot
+                ? `<span class="inline-block px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">${p.timeText}</span>`
+                : '';
+
+            return `
+                <button type="button" onclick="openDetailModal('${p.id}')"
+                    class="session-card w-full text-left rounded-xl p-2.5 flex flex-col justify-between gap-1.5 ${cardStyle}">
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between gap-1 flex-wrap">
+                            <div class="flex items-center gap-1 flex-wrap">
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-black text-white ${vc.bg}">${p.code}</span>
+                                ${getBadgeHTML(p.badgeType)}
+                                ${timeChip}
+                            </div>
+                            ${rightStatus}
+                        </div>
+                        <div class="text-xs font-bold text-slate-900 leading-snug">${p.title}</div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100/80 text-[10px] text-slate-500">
+                        <span class="truncate">${p.location}</span>
+                        <span class="shrink-0">${seatsHTML}</span>
+                    </div>
+                </button>
+            `;
+        }
+
+        function renderMobileCard(p) {
+            const isSelected = selectedIds.has(p.id);
+            const isFull = isSessionFull(p);
+            const conflict = !isSelected ? getConflictingSession(p) : null;
+            const isLocked = Boolean(conflict);
+            const vc = getVenueColors(p.venue);
+
+            let cardStyle = `bg-white border border-slate-200 border-l-4 ${vc.border} shadow-sm`;
+            let rightStatus = '';
+
+            if (isSelected) {
+                cardStyle = 'bg-emerald-50/90 border-2 border-emerald-500 ring-2 ring-emerald-500/20 shadow-md';
+                rightStatus = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">✓ 選択中</span>`;
+            } else if (isFull) {
+                cardStyle = `bg-slate-100 border border-slate-200 border-l-4 ${vc.border} opacity-80`;
+                rightStatus = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">満席</span>`;
+            } else if (isLocked) {
+                cardStyle = `bg-slate-100/90 border border-slate-200 border-l-4 ${vc.border} opacity-65 grayscale-[35%]`;
+                rightStatus = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600">同時間帯ロック</span>`;
+            } else if (!p.selectable) {
+                cardStyle = `bg-slate-50/90 border border-slate-200 border-l-4 ${vc.border}`;
+            }
+
+            const seatsHTML = p.selectable
+                ? `<span class="text-[11px] font-bold ${isFull ? 'text-rose-600' : 'text-slate-600'}">残席 ${isFull ? 0 : p.seats}/${p.capacity}</span>`
+                : `<span class="text-[11px] text-slate-400">タップで詳細</span>`;
+
+            return `
+                <button type="button" onclick="openDetailModal('${p.id}')"
+                    class="session-card w-full text-left rounded-xl p-3.5 flex flex-col gap-2 active:scale-[0.99] ${cardStyle}">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-black text-white ${vc.bg}">${p.venue} ${p.code}</span>
+                            ${getBadgeHTML(p.badgeType)}
+                            ${p.isShortSlot ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">${p.timeText}</span>` : ''}
+                        </div>
+                        ${rightStatus}
+                    </div>
+                    <div class="text-sm font-bold text-slate-900 leading-snug">${p.title}</div>
+                    <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 pt-1 border-t border-slate-100">
+                        <span class="truncate">${p.location}（${p.timeText}）</span>
+                        <span class="shrink-0">${seatsHTML}</span>
+                    </div>
+                </button>
+            `;
+        }
+
+        // =========================================================================
+        // 6. タイムテーブル全体描画
+        // =========================================================================
+        function getFilteredPrograms(rowKey, venueKey = null) {
+            return PROGRAMS.filter(p => {
+                if (p.row !== rowKey) return false;
+                if (venueKey && p.venue !== venueKey) return false;
+                if (filterMode === 'reservable' && !p.selectable) return false;
+                return true;
+            });
+        }
+
+        function renderTimetable() {
+            const root = document.getElementById('timetableRoot');
+            if (!root) return;
+
+            const venueTabs = [
+                { id: 'ALL', label: '全会場', activeClass: 'bg-slate-800 text-white' },
+                { id: 'URBANNET', label: 'URBANNET', activeClass: 'bg-urbannet text-white' },
+                { id: 'AKARENGA', label: 'AKARENGA', activeClass: 'bg-akarenga text-white' },
+                { id: 'HYATT', label: 'HYATT', activeClass: 'bg-hyatt text-white' },
+                { id: 'GARDEN', label: 'GARDEN', activeClass: 'bg-garden text-white' }
+            ];
+
+            const mobileHeaderControls = `
+                <div class="mobile-only-view space-y-2.5 mb-3">
+                    <div class="flex items-center justify-between bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm">
+                        <span class="text-[11px] font-bold text-slate-600 pl-2">表示形式</span>
+                        <div class="inline-flex rounded-lg bg-slate-100 p-0.5">
+                            <button type="button" onclick="setMobileViewMode('card')"
+                                class="px-2.5 py-1 rounded-md text-[11px] font-bold transition ${mobileViewMode === 'card' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">
+                                見やすい縦リスト
+                            </button>
+                            <button type="button" onclick="setMobileViewMode('table')"
+                                class="px-2.5 py-1 rounded-md text-[11px] font-bold transition ${mobileViewMode === 'table' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">
+                                横並び表で比較
+                            </button>
+                        </div>
+                    </div>
+
+                    ${mobileViewMode === 'card' ? `
+                        <div class="sticky top-0 z-20 -mx-3 px-3 py-2 bg-[#f3f5f8]/95 backdrop-blur-sm">
+                            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                                ${venueTabs.map(t => `
+                                    <button type="button" onclick="setMobileVenueTab('${t.id}')"
+                                        class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition ${mobileVenueTab === t.id ? `${t.activeClass} border-transparent shadow-sm` : 'bg-white text-slate-600 border-slate-200'}">
+                                        ${t.label}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            const mobileSections = [
+                { key: 'r900', title: '9:00〜 開会', badge: '全体' },
+                { key: 'r910', title: '9:10〜 オープニング', badge: '全体' },
+                { key: 'am', title: '10:00〜12:00 午前の部', badge: '1つ選択可' },
+                { key: 'lunch', title: '11:00〜14:00 昼・交流タイム', badge: '自由参加' },
+                { key: 'pm', title: '13:00〜15:00 午後の部', badge: '1つ選択可' },
+                { key: 'r1515', title: '15:15〜16:00 クロージング・閉会', badge: '全体' }
+            ];
+
+            const mobileCardsHTML = `
+                <div class="${mobileViewMode === 'card' ? 'mobile-only-view' : 'hidden'} space-y-5">
+                    ${mobileSections.map(sec => {
+                        const items = PROGRAMS.filter(p => {
+                            if (p.row !== sec.key) return false;
+                            if (mobileVenueTab !== 'ALL' && p.venue !== mobileVenueTab) return false;
+                            if (filterMode === 'reservable' && !p.selectable) return false;
+                            return true;
+                        });
+                        if (items.length === 0) return '';
+                        return `
+                            <section class="space-y-2.5">
+                                <div class="flex items-center justify-between px-1">
+                                    <h2 class="text-sm font-black text-slate-800">${sec.title}</h2>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">${sec.badge}</span>
+                                </div>
+                                <div class="space-y-2.5">
+                                    ${items.map(renderMobileCard).join('')}
+                                </div>
+                            </section>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            const amUrban = getFilteredPrograms('am', 'URBANNET');
+            const amAka = getFilteredPrograms('am', 'AKARENGA');
+            const amHyatt = getFilteredPrograms('am', 'HYATT');
+            const pmUrban = getFilteredPrograms('pm', 'URBANNET');
+            const pmAka = getFilteredPrograms('pm', 'AKARENGA');
+            const pmHyatt = getFilteredPrograms('pm', 'HYATT');
+            const r900Items = getFilteredPrograms('r900');
+            const r910Items = getFilteredPrograms('r910');
+            const lunchGarden = getFilteredPrograms('lunch', 'GARDEN');
+            const lunchAka = getFilteredPrograms('lunch', 'AKARENGA');
+            const r1515Items = getFilteredPrograms('r1515');
+            const emptySlot = `<div class="h-full min-h-[44px] rounded-xl border border-dashed border-slate-200 bg-slate-50/40 flex items-center justify-center text-[11px] text-slate-400">—</div>`;
+
+            const tableHTML = `
+                <div class="${mobileViewMode === 'table' ? 'block' : 'wide-only-view'}">
+                    <div class="timetable-scroll overflow-auto max-h-[75vh] min-h-[280px] bg-white rounded-2xl border border-slate-200 shadow-sm relative">
+                        <div class="min-w-[640px] md:min-w-[740px] lg:min-w-[1040px]">
+                            <!-- 会場ヘッダー行（上部固定） -->
+                            <div class="grid grid-cols-[80px_1.35fr_1.15fr_0.55fr] md:grid-cols-[92px_1.35fr_1.15fr_0.55fr] border-b border-slate-200 text-white font-black text-xs sm:text-sm sticky top-0 z-30">
+                                <div class="bg-slate-800 p-2.5 sm:p-3 flex items-center justify-center sticky left-0 z-40 border-r border-slate-700 shadow-[2px_0_8px_-2px_rgba(15,23,42,0.25)]">時間帯</div>
+                                <div class="bg-urbannet p-2.5 sm:p-3 flex items-center justify-between border-r border-white/15">
+                                    <span>URBANNET 会場</span>
+                                    <span class="text-[10px] font-medium opacity-85 hidden lg:inline">アーバンネット札幌リンクタワー</span>
+                                </div>
+                                <div class="bg-akarenga p-2.5 sm:p-3 flex items-center justify-between border-r border-white/15">
+                                    <span>AKARENGA 会場</span>
+                                    <span class="text-[10px] font-medium opacity-85 hidden lg:inline">赤れんが庁舎</span>
+                                </div>
+                                <div class="bg-hyatt p-2.5 sm:p-3 flex items-center justify-center">
+                                    <span>HYATT 会場</span>
+                                </div>
+                            </div>
+
+                            ${filterMode === 'all' ? `
+                                <!-- 9:00〜 -->
+                                <div class="grid grid-cols-[80px_1.35fr_1.15fr_0.55fr] md:grid-cols-[92px_1.35fr_1.15fr_0.55fr] border-b border-slate-200">
+                                    <div class="bg-slate-50 p-2 sm:p-3 font-mono font-bold text-xs text-slate-700 sticky left-0 z-20 border-r border-slate-200 shadow-[2px_0_8px_-2px_rgba(15,23,42,0.08)]">
+                                        <div class="sticky top-12 flex items-center justify-center text-center py-1">9:00〜</div>
+                                    </div>
+                                    <div class="p-2.5 border-r border-slate-200">${r900Items.map(renderCard).join('') || emptySlot}</div>
+                                    <div class="p-2.5 border-r border-slate-200 bg-slate-50/40">${emptySlot}</div>
+                                    <div class="p-2.5 bg-slate-50/40">${emptySlot}</div>
+                                </div>
+
+                                <!-- 9:10〜 -->
+                                <div class="grid grid-cols-[80px_1.35fr_1.15fr_0.55fr] md:grid-cols-[92px_1.35fr_1.15fr_0.55fr] border-b border-slate-200">
+                                    <div class="bg-slate-50 p-2 sm:p-3 font-mono font-bold text-xs text-slate-700 sticky left-0 z-20 border-r border-slate-200 shadow-[2px_0_8px_-2px_rgba(15,23,42,0.08)]">
+                                        <div class="sticky top-12 flex items-center justify-center text-center py-1">9:10〜</div>
+                                    </div>
+                                    <div class="p-2.5 border-r border-slate-200">${r910Items.map(renderCard).join('') || emptySlot}</div>
+                                    <div class="p-2.5 border-r border-slate-200 bg-slate-50/40">${emptySlot}</div>
+                                    <div class="p-2.5 bg-slate-50/40">${emptySlot}</div>
+                                </div>
+                            ` : ''}
+
+                            <!-- 10:00〜12:00 午前の部 -->
+                            <div class="grid grid-cols-[80px_1.35fr_1.15fr_0.55fr] md:grid-cols-[92px_1.35fr_1.15fr_0.55fr] border-b-2 border-slate-300">
+                                <div class="bg-[#ebf3fa] p-2 sm:p-3 font-mono font-black text-xs text-urbannet sticky left-0 z-20 border-r border-slate-200 shadow-[2px_0_8px_-2px_rgba(15,23,42,0.08)]">
+                                    <div class="sticky top-12 flex flex-col items-center justify-center text-center py-1">
+                                        <span>10:00</span>
+                                        <span class="text-[10px] my-0.5">〜</span>
+                                        <span>12:00</span>
+                                        <span class="mt-1.5 px-1.5 py-0.5 rounded bg-urbannet text-white text-[9px] font-sans whitespace-nowrap">午前の部</span>
+                                    </div>
+                                </div>
+                                <div class="p-2.5 border-r border-slate-200">
+                                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
+                                        ${amUrban.map(renderCard).join('') || emptySlot}
+                                    </div>
+                                </div>
+                                <div class="p-2.5 border-r border-slate-200 space-y-2">
+                                    ${amAka.map(renderCard).join('') || emptySlot}
+                                </div>
+                                <div class="p-2.5 bg-hyatt-light/30 flex flex-col">
+                                    ${amHyatt.length > 0 ? amHyatt.map(renderCard).join('') : emptySlot}
+                                </div>
+                            </div>
+
+                            ${filterMode === 'all' ? `
+                                <!-- 昼・交流タイム -->
+                                <div class="grid grid-cols-[80px_1.35fr_1.15fr_0.55fr] md:grid-cols-[92px_1.35fr_1.15fr_0.55fr] border-b-2 border-slate-300 bg-garden-light/30">
+                                    <div class="bg-[#fdf3e7] p-2 sm:p-3 font-mono font-bold text-[11px] text-garden-dark sticky left-0 z-20 border-r border-slate-200 shadow-[2px_0_8px_-2px_rgba(15,23,42,0.08)]">
+                                        <div class="sticky top-12 flex flex-col items-center justify-center text-center py-1">
+                                            <span>昼・交流</span>
+                                            <span class="text-[10px] mt-1 font-normal">11:00〜14:00</span>
+                                        </div>
+                                    </div>
+                                    <div class="p-2.5 border-r border-slate-200">
+                                        <div class="text-[10px] font-black text-white bg-garden px-2 py-0.5 rounded-t-lg inline-block">GARDEN 会場（12:15〜12:45）</div>
+                                        <div class="mt-1">${lunchGarden.map(renderCard).join('') || emptySlot}</div>
+                                    </div>
+                                    <div class="p-2.5 border-r border-slate-200">
+                                        <div class="text-[10px] font-black text-akarenga bg-akarenga-light px-2 py-0.5 rounded-t-lg inline-block">赤れんがガーデン・道民ベースB</div>
+                                        <div class="mt-1">${lunchAka.map(renderCard).join('') || emptySlot}</div>
+                                    </div>
+                                    <div class="p-2.5 bg-slate-50/40">${emptySlot}</div>
+                                </div>
+                            ` : ''}
+
+                            <!-- 13:00〜15:00 午後の部 -->
+                            <div class="grid grid-cols-[80px_1.35fr_1.15fr_0.55fr] md:grid-cols-[92px_1.35fr_1.15fr_0.55fr] border-b border-slate-200">
+                                <div class="bg-[#faeef1] p-2 sm:p-3 font-mono font-black text-xs text-akarenga sticky left-0 z-20 border-r border-slate-200 shadow-[2px_0_8px_-2px_rgba(15,23,42,0.08)]">
+                                    <div class="sticky top-12 flex flex-col items-center justify-center text-center py-1">
+                                        <span>13:00</span>
+                                        <span class="text-[10px] my-0.5">〜</span>
+                                        <span>15:00</span>
+                                        <span class="mt-1.5 px-1.5 py-0.5 rounded bg-akarenga text-white text-[9px] font-sans whitespace-nowrap">午後の部</span>
+                                    </div>
+                                </div>
+                                <div class="p-2.5 border-r border-slate-200">
+                                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
+                                        ${pmUrban.map(renderCard).join('') || emptySlot}
+                                    </div>
+                                </div>
+                                <div class="p-2.5 border-r border-slate-200 space-y-2">
+                                    ${pmAka.map(renderCard).join('') || emptySlot}
+                                </div>
+                                <div class="p-2.5 bg-hyatt-light/30 flex flex-col">
+                                    ${pmHyatt.length > 0 ? pmHyatt.map(renderCard).join('') : emptySlot}
+                                </div>
+                            </div>
+
+                            ${filterMode === 'all' ? `
+                                <!-- 15:15〜16:00 -->
+                                <div class="grid grid-cols-[80px_1.35fr_1.15fr_0.55fr] md:grid-cols-[92px_1.35fr_1.15fr_0.55fr]">
+                                    <div class="bg-slate-50 p-2 sm:p-3 font-mono font-bold text-xs text-slate-700 sticky left-0 z-20 border-r border-slate-200 shadow-[2px_0_8px_-2px_rgba(15,23,42,0.08)]">
+                                        <div class="sticky top-12 flex flex-col items-center justify-center text-center py-1">
+                                            <span>15:15</span>
+                                            <span class="text-[10px] my-0.5">〜</span>
+                                            <span>16:00</span>
+                                        </div>
+                                    </div>
+                                    <div class="p-2.5 border-r border-slate-200 space-y-2">
+                                        ${r1515Items.map(renderCard).join('') || emptySlot}
+                                    </div>
+                                    <div class="p-2.5 border-r border-slate-200 bg-slate-50/40">${emptySlot}</div>
+                                    <div class="p-2.5 bg-slate-50/40">${emptySlot}</div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            root.innerHTML = mobileHeaderControls + mobileCardsHTML + tableHTML;
+        }
+
+        // =========================================================================
+        // 7. 下部バー＆詳細モーダル制御
+        // =========================================================================
+        function renderBottomBar() {
+            const countBadge = document.getElementById('selectedCountBadge');
+            const barList = document.getElementById('selectedBarList');
+            const openBtn = document.getElementById('openModalBtn');
+
+            const selected = Array.from(selectedIds)
+                .map(id => PROGRAMS.find(p => p.id === id))
+                .filter(Boolean);
+
+            countBadge.textContent = `${selected.length}件`;
+            openBtn.disabled = selected.length === 0 || !isRegistrationOpen;
+            openBtn.querySelector('span').textContent = isRegistrationOpen
+                ? '申込情報の入力へ進む'
+                : '事前予約受付は終了しました';
+
+            const amSel = selected.find(p => p.block === 'am');
+            const pmSel = selected.find(p => p.block === 'pm');
+
+            const renderSlot = (label, item, colorClass) => {
+                if (!item) {
+                    return `
+                        <div class="flex items-center gap-1.5 bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-200 text-slate-400 min-w-0">
+                            <span class="font-bold ${colorClass} shrink-0">${label}：</span>
+                            <span class="truncate">未選択</span>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex items-center justify-between gap-1.5 bg-emerald-50 rounded-lg px-2.5 py-1.5 border border-emerald-300 text-slate-800 min-w-0">
+                        <div class="flex items-center gap-1 min-w-0">
+                            <span class="font-bold ${colorClass} shrink-0">${label}：</span>
+                            <span class="font-black shrink-0">[${item.code}]</span>
+                            <span class="truncate font-medium">${item.title}</span>
+                        </div>
+                        <button type="button" onclick="cancelFromModal('${item.id}')" class="text-slate-400 hover:text-rose-600 font-bold px-1 shrink-0" aria-label="選択解除">✕</button>
+                    </div>
+                `;
+            };
+
+            barList.innerHTML =
+                renderSlot('午前', amSel, 'text-urbannet') +
+                renderSlot('午後', pmSel, 'text-akarenga');
+        }
+
+        function updateUI() {
+            renderTimetable();
+            renderBottomBar();
+        }
+
+        window.openDetailModal = function(id) {
+            const p = PROGRAMS.find(item => item.id === id);
+            if (!p) return;
+
+            const vc = getVenueColors(p.venue);
+            const isSelected = selectedIds.has(p.id);
+            const isFull = isSessionFull(p);
+            const conflict = !isSelected ? getConflictingSession(p) : null;
+
+            const headerEl = document.getElementById('detailModalHeader');
+            headerEl.className = `px-5 py-4 text-white flex items-center justify-between ${vc.headerBg}`;
+            document.getElementById('detailModalCode').textContent = p.code;
+            document.getElementById('detailModalVenue').textContent = `${p.venue} 会場`;
+
+            let statusPill = '';
+            if (isSelected) {
+                statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white">✓ 予約中</span>`;
+            } else if (isFull) {
+                statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">満席（受付終了）</span>`;
+            } else if (conflict) {
+                statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">同時間帯に別企画を選択中</span>`;
+            }
+
+            document.getElementById('detailModalBadges').innerHTML = getBadgeHTML(p.badgeType) + statusPill;
+            document.getElementById('detailModalTitle').textContent = p.title;
+            document.getElementById('detailModalTime').textContent = p.timeText;
+            document.getElementById('detailModalLocation').textContent = `${p.venue}会場 / ${p.location}`;
+
+            const capRow = document.getElementById('detailModalCapacityRow');
+            if (p.selectable) {
+                capRow.classList.remove('hidden');
+                const remainText = isFull ? '0席（満席）' : `${p.seats}席`;
+                document.getElementById('detailModalCapacity').textContent = `定員 ${p.capacity}名 / 残り ${remainText}`;
+            } else {
+                capRow.classList.add('hidden');
+            }
+
+            const partnerRow = document.getElementById('detailModalPartnerRow');
+            if (p.partner) {
+                partnerRow.classList.remove('hidden');
+                document.getElementById('detailModalPartner').textContent = p.partner;
+            } else {
+                partnerRow.classList.add('hidden');
+            }
+
+            document.getElementById('detailModalDesc').textContent = p.desc || '';
+
+            const conflictBox = document.getElementById('detailModalConflictBox');
+            if (!isSelected && !isFull && conflict) {
+                conflictBox.classList.remove('hidden');
+                document.getElementById('detailModalConflictText').textContent =
+                    `現在、同時間帯に [${conflict.code}] ${conflict.title}（${conflict.timeText}）を選択しています。下のボタンからワンタップで切り替えできます。`;
+            } else {
+                conflictBox.classList.add('hidden');
+            }
+
+            const actionsEl = document.getElementById('detailModalActions');
+            const closeBtn = `<button type="button" onclick="closeDetailModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">閉じる</button>`;
+
+            if (!p.selectable || !isRegistrationOpen) {
+                actionsEl.innerHTML = closeBtn;
+            } else if (isSelected) {
+                actionsEl.innerHTML = closeBtn + `
+                    <button type="button" onclick="cancelFromModal('${p.id}')" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition">
+                        予約を取り消す
+                    </button>
+                `;
+            } else if (isFull) {
+                actionsEl.innerHTML = closeBtn + `
+                    <button type="button" disabled class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-400 bg-slate-200 cursor-not-allowed">
+                        満席のため予約できません
+                    </button>
+                `;
+            } else if (conflict) {
+                actionsEl.innerHTML = closeBtn + `
+                    <button type="button" onclick="switchFromModal('${conflict.id}', '${p.id}')" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-urbannet hover:bg-urbannet-dark shadow-sm transition">
+                        「${conflict.code}」を取り消してこちらを予約する
+                    </button>
+                `;
+            } else {
+                actionsEl.innerHTML = closeBtn + `
+                    <button type="button" onclick="reserveFromModal('${p.id}')" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-akarenga hover:bg-akarenga-dark shadow-sm transition">
+                        この企画を予約する
+                    </button>
+                `;
+            }
+
+            const modal = document.getElementById('detailModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        };
+
+        window.closeDetailModal = function() {
+            const modal = document.getElementById('detailModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        };
+
+        window.reserveFromModal = function(id) {
+            const p = PROGRAMS.find(item => item.id === id);
+            if (!p) return;
+            selectedIds.add(id);
+            closeDetailModal();
+            showToast(`[${p.code}] をマイスケジュールに追加しました`, 'success');
+            updateUI();
+        };
+
+        window.cancelFromModal = function(id) {
+            const p = PROGRAMS.find(item => item.id === id);
+            selectedIds.delete(id);
+            closeDetailModal();
+            if (p) showToast(`[${p.code}] の予約を取り消しました`);
+            updateUI();
+        };
+
+        window.switchFromModal = function(oldId, newId) {
+            const oldP = PROGRAMS.find(item => item.id === oldId);
+            const newP = PROGRAMS.find(item => item.id === newId);
+            if (!newP) return;
+            selectedIds.delete(oldId);
+            selectedIds.add(newId);
+            closeDetailModal();
+            showToast(`[${oldP ? oldP.code : ''}] から [${newP.code}] に切り替えました`, 'success');
+            updateUI();
+        };
+
+        window.setFilterMode = function(mode) {
+            filterMode = mode;
+            const allBtn = document.getElementById('filterAllBtn');
+            const resBtn = document.getElementById('filterReservableBtn');
+            if (mode === 'all') {
+                allBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm';
+                resBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+            } else {
+                resBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm';
+                allBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+            }
+            updateUI();
+        };
+
+        window.setMobileVenueTab = function(venue) {
+            mobileVenueTab = venue;
+            updateUI();
+        };
+
+        window.setMobileViewMode = function(mode) {
+            mobileViewMode = mode;
+            updateUI();
+        };
+
+        window.toggleFullDemo = function() {
+            isFullDemoMode = document.getElementById('fullDemoToggle').checked;
+            if (isFullDemoMode) {
+                let removed = [];
+                for (const id of Array.from(selectedIds)) {
+                    const p = PROGRAMS.find(item => item.id === id);
+                    if (p && p.demoFull) {
+                        selectedIds.delete(id);
+                        removed.push(p.code);
+                    }
+                }
+                if (removed.length > 0) {
+                    showToast(`満席デモON：満席となった [${removed.join(', ')}] を解除しました`, 'error');
+                } else {
+                    showToast('満席枠デモをONにしました');
+                }
+            } else {
+                showToast('満席枠デモをOFFにしました');
+            }
+            updateUI();
+        };
+
+        window.clearAllSelections = function() {
+            if (selectedIds.size === 0) return;
+            selectedIds.clear();
+            showToast('選択をすべてクリアしました');
+            updateUI();
+        };
+
+        // =========================================================================
+        // 8. 申込フォーム送信・GAS連携・完了画面描画
+        // =========================================================================
+        function renderModalSelectedList() {
+            const selected = Array.from(selectedIds)
+                .map(id => PROGRAMS.find(p => p.id === id))
+                .filter(Boolean)
+                .sort((a, b) => a.startMin - b.startMin);
+
+            document.getElementById('modalSelectedList').innerHTML = selected.map(p => {
+                const vc = getVenueColors(p.venue);
+                return `
+                    <li class="bg-white p-3.5 rounded-xl border border-slate-200 flex items-start gap-2.5">
+                        <span class="px-2 py-0.5 text-[10px] font-black rounded text-white ${vc.bg} shrink-0 mt-0.5">${p.code}</span>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-[11px] font-bold text-slate-500">${p.timeText} / ${p.venue}会場（${p.location}）</div>
+                            <div class="font-bold text-slate-900 text-xs sm:text-sm">${p.title}</div>
+                        </div>
+                    </li>
+                `;
+            }).join('');
+        }
+
+        window.openRegistrationModal = function() {
+            if (selectedIds.size === 0 || !isRegistrationOpen) return;
+            showFormError('');
+            renderModalSelectedList();
+            document.getElementById('modalTitle').textContent = '参加申込情報の入力';
+            document.getElementById('modalFormStep').classList.remove('hidden');
+            document.getElementById('modalCompleteStep').classList.add('hidden');
+
+            const modal = document.getElementById('registrationModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        };
+
+        window.closeRegistrationModal = function() {
+            const modal = document.getElementById('registrationModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        };
+
+        window.handleFormSubmit = function(event) {
+            event.preventDefault();
+            showFormError('');
+
+            if (!isRegistrationOpen) {
+                showFormError('現在、事前予約の受付を終了しています。');
+                return;
+            }
+
+            const name = document.getElementById('inputName').value.trim();
+            const kana = document.getElementById('inputKana').value.trim();
+            const school = document.getElementById('inputSchool').value.trim();
+            const grade = document.getElementById('inputGrade').value;
+            const email = document.getElementById('inputEmail').value.trim();
+            const emailConfirm = document.getElementById('inputEmailConfirm').value.trim();
+            const photoConsentEl = document.querySelector('input[name="photoConsent"]:checked');
+            const photoConsent = photoConsentEl ? photoConsentEl.value : 'ok';
+
+            if (email.toLowerCase() !== emailConfirm.toLowerCase()) {
+                showFormError('メールアドレスと確認用メールアドレスが一致していません。入力内容をご確認ください。');
+                document.getElementById('inputEmailConfirm').focus();
+                return;
+            }
+
+            const selected = Array.from(selectedIds)
+                .map(id => PROGRAMS.find(p => p.id === id))
+                .filter(Boolean)
+                .sort((a, b) => a.startMin - b.startMin);
+
+            const amSel = selected.find(p => p.block === 'am') || null;
+            const pmSel = selected.find(p => p.block === 'pm') || null;
+
+            const payload = {
+                name,
+                kana,
+                school,
+                grade,
+                email,
+                photoConsent,
+                amSession: amSel ? { id: amSel.id, code: amSel.code, title: amSel.title, timeText: amSel.timeText, venue: amSel.venue, location: amSel.location } : null,
+                pmSession: pmSel ? { id: pmSel.id, code: pmSel.code, title: pmSel.title, timeText: pmSel.timeText, venue: pmSel.venue, location: pmSel.location } : null
+            };
+
+            const submitBtn = document.getElementById('submitRegistrationBtn');
+
+            if (true) {
       submitBtn.disabled = true;
       submitBtn.textContent = '送信・メール配信中...';
+
+      const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwnimAS6GSd7pk4Ebn_u1QiGIx9Yv22e2dIDrMcweL2AYrvud2ilV8Sjb_qz6HF0G03/exec';
 
       fetch(GAS_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       })
-        .then(r => r.json())
-        .then(res => {
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
           submitBtn.disabled = false;
           submitBtn.textContent = 'この内容で申し込む';
 
           if (!res || !res.ok) {
-            showError((res && res.error) ? res.error : '申込処理に失敗しました。再度お試しください。');
-            if (res && res.seatsMap) { seatsMap = res.seatsMap; renderAllSessions(); }
+            const errMsg = (res && res.error) ? res.error : '申込処理に失敗しました。再度お試しください。';
+            showFormError(errMsg);
+            if (res && res.seatsMap) applySeatsMap(res.seatsMap);
             if (res && res.settings) applySettings(res.settings);
             return;
           }
-
-          document.getElementById('resTicketNo').textContent = `No. ${res.ticketNumber}`;
-          document.getElementById('resUserInfo').textContent = `${school} ${grade} / ${name} 様`;
-          document.getElementById('resMailNote').textContent = res.mailSent !== false
-            ? `${email} 宛に予約確認メールを送信しました。`
-            : '予約は完了しましたが、確認メールの送信に失敗しました。この画面をスクリーンショット保存してください。';
-          document.getElementById('resAmTitle').textContent = `【午前】${amObj.code} ${amObj.title}（${amObj.place}）`;
-          document.getElementById('resPmTitle').textContent = `【午後】${pmObj.code} ${pmObj.title}（${pmObj.place}）`;
-
-          document.getElementById('formScreen').style.display = 'none';
-          document.getElementById('completeScreen').style.display = 'block';
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          if (res.seatsMap) applySeatsMap(res.seatsMap);
+          renderCompleteScreen(res.ticketNumber, res.timestamp, payload, true, res.mailSent !== false);
         })
-        .catch(err => {
+        .catch(function(err) {
           submitBtn.disabled = false;
           submitBtn.textContent = 'この内容で申し込む';
-          showError('通信エラーが発生しました：' + (err.message || err));
+          showFormError('通信エラーが発生しました：' + (err.message || err));
         });
-    });
+      return;
+    }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      renderAllSessions();
-      fetch(GAS_API_URL)
-        .then(r => r.json())
-        .then(res => {
-          if (res && res.seatsMap) { seatsMap = res.seatsMap; renderAllSessions(); }
-          if (res && res.settings) applySettings(res.settings);
-        })
-        .catch(err => console.error('初期データ取得エラー:', err));
-    });
-  </script>
+            // デモ環境モック動作
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const nowStr = `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            const ticketNumber = demoCounter++;
+
+            selected.forEach(p => {
+                p.seats = Math.max(0, p.seats - 1);
+            });
+
+            renderCompleteScreen(ticketNumber, nowStr, payload, false, true);
+        };
+
+        function renderCompleteScreen(ticketNumber, nowStr, payload, isLive, mailSent = true) {
+            const ticketLabel = `No.${ticketNumber}`;
+            const ticketLabelSpaced = `No. ${ticketNumber}`;
+            const amSel = payload.amSession;
+            const pmSel = payload.pmSession;
+            const isPhotoNg = payload.photoConsent === 'ng';
+            const photoText = isPhotoNg ? '撮影NG（色違いストラップ希望）' : '承諾する';
+
+            const mailFailBox = document.getElementById('mailFailureWarning');
+            if (isLive && !mailSent) {
+                document.getElementById('completeSubMessage').textContent = '受付番号が発行されました。';
+                mailFailBox.classList.remove('hidden');
+            } else {
+                mailFailBox.classList.add('hidden');
+                document.getElementById('completeSubMessage').textContent = isLive
+                    ? `${payload.email} 宛に予約確認メールを送信しました。`
+                    : `【デモ表示】本番（GAS連携）では ${payload.email} 宛に自動返信メールが送信されます。`;
+            }
+
+            document.getElementById('ticketNumberBig').textContent = ticketLabelSpaced;
+            document.getElementById('ticketIdDisplay').textContent = ticketLabel;
+            document.getElementById('ticketSchool').textContent = payload.school;
+            document.getElementById('ticketGrade').textContent = payload.grade;
+            document.getElementById('ticketName').textContent = payload.name;
+
+            const photoBadgeEl = document.getElementById('ticketPhotoBadge');
+            if (isPhotoNg) {
+                photoBadgeEl.classList.remove('hidden');
+            } else {
+                photoBadgeEl.classList.add('hidden');
+            }
+
+            const scheduleRows = [
+                { time: '9:00〜', label: '開会宣言', venue: 'URBANNET会場 1F アトリウム', highlight: false },
+                { time: '9:10〜9:55', label: 'オープニング [U1] 自分の可能性や世界の見方を変える', venue: 'URBANNET会場 1F アトリウム', highlight: false },
+                amSel
+                    ? { time: amSel.timeText, label: `【予約済】[${amSel.code}] ${amSel.title}`, venue: `${amSel.venue}会場 / ${amSel.location}`, highlight: true }
+                    : { time: '10:00〜12:00', label: '午前の部（予約不要・自由参加ブースへ）', venue: 'URBANNET / AKARENGA 各会場', highlight: false },
+                { time: '11:00〜14:00', label: 'HOKKAIDO FOOD PARK / TEEN\'S MARKET / OPEN TALK LOUNGE', venue: '赤れんがガーデン / 道民ベースB', highlight: false },
+                { time: '12:15〜12:45', label: 'SIT Band パフォーマンス ※12:45〜集合写真撮影', venue: 'GARDEN会場（赤れんがガーデン）', highlight: false },
+                pmSel
+                    ? { time: pmSel.timeText, label: `【予約済】[${pmSel.code}] ${pmSel.title}`, venue: `${pmSel.venue}会場 / ${pmSel.location}`, highlight: true }
+                    : { time: '13:00〜15:00', label: '午後の部（予約不要・自由参加ブースへ）', venue: 'URBANNET / AKARENGA 各会場', highlight: false },
+                { time: '15:15〜15:45', label: 'クロージング [U9] 自分の未来と次の一歩を描き直す', venue: 'URBANNET会場 1F アトリウム', highlight: false },
+                { time: '15:45〜16:00', label: '閉会宣言 / ※15:50〜参加者集合写真撮影', venue: 'URBANNET会場 1F アトリウム', highlight: false }
+            ];
+
+            document.getElementById('ticketScheduleRows').innerHTML = scheduleRows.map(r => `
+                <div class="p-3 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 ${r.highlight ? 'bg-urbannet-light/70' : 'bg-white'}">
+                    <div class="font-mono font-bold text-slate-700 w-28 shrink-0">${r.time}</div>
+                    <div class="flex-1">
+                        <div class="${r.highlight ? 'font-black text-urbannet text-sm' : 'font-bold text-slate-800'}">${r.label}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${r.venue}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            const mailSubject = `【シン・北海道 2027】参加予約完了のお知らせ（受付番号：${ticketLabel}）`;
+            const mailBody = [
+                `${payload.name} 様`,
+                ``,
+                `「シン・北海道 2027」へのお申し込みありがとうございます。`,
+                `当日受付にて「予約確認カード（紙）」をお渡ししますので、`,
+                `【このメール画面を受付に見せてください】。`,
+                ``,
+                `====================================`,
+                `  受付番号： ${ticketLabelSpaced}`,
+                `====================================`,
+                `所属：${payload.school}（${payload.grade}）`,
+                `氏名：${payload.name}（${payload.kana}）`,
+                `写真撮影・広報利用：${isPhotoNg ? '撮影NG（当日受付にて色違いストラップをお渡しします）' : '承諾する'}`,
+                ``,
+                `■ 当日のスケジュール（オープニング〜クロージング）`,
+                `------------------------------------`,
+                ...scheduleRows.map(r => `${r.time}  ${r.label}\n　　　　　場所：${r.venue}`),
+                `------------------------------------`,
+                `開催日：2027年3月21日(日) 9:00〜16:00`,
+                `シン・北海道 実行委員会`
+            ].join('\n');
+
+            document.getElementById('mailPreviewSubject').textContent = `件名：${mailSubject}`;
+            document.getElementById('mailPreviewBody').textContent = mailBody;
+
+            const demoSheetBox = document.getElementById('demoSpreadsheetBox');
+            if (isLive) {
+                demoSheetBox.classList.add('hidden');
+            } else {
+                demoSheetBox.classList.remove('hidden');
+                const headers = ['受付番号', '申込日時', '学校名/所属', '学年/区分', '氏名', 'ふりがな', 'メール', '午前の部', '午後の部', 'ステータス', '写真撮影'];
+                const values = [
+                    ticketLabel, nowStr, payload.school, payload.grade, payload.name, payload.kana, payload.email,
+                    amSel ? `[${amSel.code}] ${amSel.title}` : '自由参加',
+                    pmSel ? `[${pmSel.code}] ${pmSel.title}` : '自由参加',
+                    '有効',
+                    photoText
+                ];
+                lastTSV = headers.join('\t') + '\n' + values.join('\t');
+
+                document.getElementById('spreadsheetPreviewTable').innerHTML = `
+                    <thead>
+                        <tr class="border-b border-slate-700 text-slate-400">
+                            ${headers.map(h => `<th class="py-1.5 px-2 whitespace-nowrap">${h}</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="text-slate-100">
+                            ${values.map(v => `<td class="py-2 px-2 whitespace-nowrap">${v}</td>`).join('')}
+                        </tr>
+                    </tbody>
+                `;
+            }
+
+            selectedIds.clear();
+            updateUI();
+
+            document.getElementById('modalTitle').textContent = `予約完了（${ticketLabel}）`;
+            document.getElementById('modalFormStep').classList.add('hidden');
+            document.getElementById('modalCompleteStep').classList.remove('hidden');
+        }
+
+        function applySeatsMap(seatsMap) {
+            if (!seatsMap) return;
+            PROGRAMS.forEach(p => {
+                if (p.selectable && seatsMap[p.id]) {
+                    p.capacity = seatsMap[p.id].capacity;
+                    p.seats = seatsMap[p.id].remaining;
+                }
+            });
+            updateUI();
+        }
+
+        function applySettings(settings) {
+            if (!settings) return;
+            isRegistrationOpen = settings.isOpen !== false;
+            const banner = document.getElementById('closedNoticeBanner');
+            const textEl = document.getElementById('closedNoticeText');
+            if (!isRegistrationOpen) {
+                if (banner) banner.classList.remove('hidden');
+                if (textEl && settings.closedMessage) textEl.textContent = settings.closedMessage;
+            } else {
+                if (banner) banner.classList.add('hidden');
+            }
+            updateUI();
+        }
+
+        window.copyTSV = function() {
+            if (!lastTSV) return;
+            const textarea = document.createElement('textarea');
+            textarea.value = lastTSV;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('スプレッドシート用データ（TSV）をコピーしました', 'success');
+            } catch (e) {
+                showToast('コピーに失敗しました', 'error');
+            }
+            document.body.removeChild(textarea);
+        };
+
+        // =========================================================================
+        // 9. 初期描画（GAS本番時はスプレッドシートから最新残席＆受付設定を自動取得）
+        // =========================================================================
+      window.addEventListener('DOMContentLoaded', () => {
+    renderOfficialLogos();
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwnimAS6GSd7pk4Ebn_u1QiGIx9Yv22e2dIDrMcweL2AYrvud2ilV8Sjb_qz6HF0G03/exec';
+    const demoWrap = document.getElementById('fullDemoToggleWrapper');
+    if (demoWrap) demoWrap.classList.add('hidden');
+
+    fetch(GAS_API_URL)
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res && res.seatsMap) applySeatsMap(res.seatsMap);
+        if (res && res.settings) applySettings(res.settings);
+      })
+      .catch(function(err) {
+        console.error('初期データ取得エラー:', err);
+      });
+    updateUI();
+  });
+    </script>
 </body>
 </html>
